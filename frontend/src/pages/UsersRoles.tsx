@@ -87,7 +87,7 @@ type RoleErrors = Partial<Record<"name" | "description", string>>;
 
 export function UsersRolesPage() {
   const { users, roles, logActivity } = useApp();
-  const { user: sessionUser, updateSession } = useAuth();
+  const { user: sessionUser, updateSession, refreshUser } = useAuth();
   const confirm = useConfirm();
   const toast = useToast();
   const [tab, setTab] = useState<TabValue>("users");
@@ -347,6 +347,9 @@ export function UsersRolesPage() {
       logActivity(`Création du rôle « ${payload.name} »`, "Paramètres");
       toast.success("Rôle créé", "Vous pouvez désormais l'attribuer à un utilisateur.");
     }
+    // Les permissions sont recalculées par le serveur : on rafraîchit la session
+    // (notamment si le rôle modifié est celui de l'utilisateur connecté).
+    window.setTimeout(() => void refreshUser(), 500);
     closeRoleModal();
   }
 
@@ -861,8 +864,8 @@ export function UsersRolesPage() {
               </table>
             </div>
             <p className="mt-2 text-[9.5px] leading-4 text-ink-400">
-              Les permissions sont appliquées à titre de démonstration dans la maquette. Elles servent
-              de référence pour la future gestion des accès.
+              Les permissions sont contrôlées par le serveur à chaque requête. Toute action hors de vos
+              droits est refusée, et l&apos;interface n&apos;affiche que les modules que le serveur vous autorise.
             </p>
           </div>
         </div>

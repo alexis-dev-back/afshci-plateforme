@@ -19,6 +19,28 @@ def application_id():
     return f"app-{uuid.uuid4().hex[:8]}"
 
 
+def activity_id():
+    return f"act-{uuid.uuid4().hex[:8]}"
+
+
+DEFAULT_PREFERENCES = {
+    "applicationEmails": True,
+    "weeklyDigest": True,
+    "securityAlerts": True,
+}
+
+
+def user_preferences(user):
+    """Préférences de notification enregistrées sur le compte (valeurs sûres)."""
+    stored = getattr(user, "preferences", None)
+    result = dict(DEFAULT_PREFERENCES)
+    if isinstance(stored, dict):
+        for key in result:
+            if isinstance(stored.get(key), bool):
+                result[key] = stored[key]
+    return result
+
+
 # ---------------------------------------------------------------------------
 # Comptes & rôles
 # ---------------------------------------------------------------------------
@@ -57,6 +79,7 @@ class User(AbstractBaseUser):
     jobTitle = models.CharField(max_length=255, blank=True, default="")
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
+    preferences = models.JSONField(default=dict, blank=True)
 
     objects = UserManager()
 
@@ -371,7 +394,7 @@ class Banner(models.Model):
 
 
 class Activity(models.Model):
-    id = models.CharField(primary_key=True, max_length=64)
+    id = models.CharField(primary_key=True, max_length=64, default=activity_id)
     user = models.CharField(max_length=255, blank=True, default="")
     action = models.TextField(blank=True, default="")
     module = models.CharField(max_length=64, blank=True, default="")

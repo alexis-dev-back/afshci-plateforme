@@ -19,11 +19,15 @@ import {
   Users,
 } from "lucide-react";
 
+import type { PermissionModule } from "@/types";
+
 export interface NavItem {
   label: string;
   to: string;
   icon: LucideIcon;
   badge?: "applications";
+  /** Module de permissions requis pour afficher l'entrée (contrôle serveur). */
+  module?: PermissionModule;
 }
 
 export interface NavGroup {
@@ -39,37 +43,37 @@ export const navGroups: NavGroup[] = [
   {
     label: "Contenus du site",
     items: [
-      { label: "Pages", to: "/admin/pages", icon: FileText },
-      { label: "Actualités", to: "/admin/actualites", icon: Newspaper },
-      { label: "Événements", to: "/admin/evenements", icon: CalendarDays },
-      { label: "Galerie média", to: "/admin/galerie", icon: Images },
-      { label: "Documents", to: "/admin/documents", icon: Files },
-      { label: "FAQ", to: "/admin/faq", icon: HelpCircle },
+      { label: "Pages", to: "/admin/pages", icon: FileText, module: "content" },
+      { label: "Actualités", to: "/admin/actualites", icon: Newspaper, module: "content" },
+      { label: "Événements", to: "/admin/evenements", icon: CalendarDays, module: "events" },
+      { label: "Galerie média", to: "/admin/galerie", icon: Images, module: "content" },
+      { label: "Documents", to: "/admin/documents", icon: Files, module: "content" },
+      { label: "FAQ", to: "/admin/faq", icon: HelpCircle, module: "content" },
     ],
   },
   {
     label: "Gestion de l'association",
     items: [
-      { label: "Membres", to: "/admin/membres", icon: Users },
-      { label: "Demandes d'adhésion", to: "/admin/adhesions", icon: UserPlus, badge: "applications" },
-      { label: "Partenaires", to: "/admin/partenaires", icon: Handshake },
-      { label: "Commissions", to: "/admin/commissions", icon: Network },
+      { label: "Membres", to: "/admin/membres", icon: Users, module: "members" },
+      { label: "Demandes d'adhésion", to: "/admin/adhesions", icon: UserPlus, badge: "applications", module: "applications" },
+      { label: "Partenaires", to: "/admin/partenaires", icon: Handshake, module: "partners" },
+      { label: "Commissions", to: "/admin/commissions", icon: Network, module: "content" },
     ],
   },
   {
     label: "Communication",
     items: [
-      { label: "Newsletters", to: "/admin/communication/newsletters", icon: Mail },
-      { label: "Publications réseaux", to: "/admin/communication/reseaux-sociaux", icon: Share2 },
-      { label: "Bannières / Sliders", to: "/admin/communication/bannieres", icon: GalleryHorizontalEnd },
+      { label: "Newsletters", to: "/admin/communication/newsletters", icon: Mail, module: "communication" },
+      { label: "Publications réseaux", to: "/admin/communication/reseaux-sociaux", icon: Share2, module: "communication" },
+      { label: "Bannières / Sliders", to: "/admin/communication/bannieres", icon: GalleryHorizontalEnd, module: "communication" },
     ],
   },
   {
     label: "Paramètres",
     items: [
-      { label: "Utilisateurs & rôles", to: "/admin/utilisateurs", icon: ShieldCheck },
-      { label: "Configuration du site", to: "/admin/configuration", icon: Settings },
-      { label: "Journal d'activités", to: "/admin/journal", icon: Clock3 },
+      { label: "Utilisateurs & rôles", to: "/admin/utilisateurs", icon: ShieldCheck, module: "settings" },
+      { label: "Configuration du site", to: "/admin/configuration", icon: Settings, module: "settings" },
+      { label: "Journal d'activités", to: "/admin/journal", icon: Clock3, module: "settings" },
     ],
   },
 ];

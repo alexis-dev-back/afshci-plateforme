@@ -36,8 +36,18 @@ const PrivacyPage = lazy(() => import("@/pages/public/LegalPages").then((m) => (
 const SiteMapPage = lazy(() => import("@/pages/public/LegalPages").then((m) => ({ default: m.SiteMapPage })));
 
 function ProtectedRoute() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
   const location = useLocation();
+
+  // Tant que le serveur n'a pas confirmé la session (/auth/me/), on n'affiche
+  // ni l'administration ni la page de connexion.
+  if (loading) {
+    return (
+      <div role="status" className="flex min-h-[100dvh] items-center justify-center bg-canvas px-5 text-sm font-medium text-[#6B2189]">
+        Vérification de la session…
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
     return (

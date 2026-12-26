@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { navGroups } from "@/data/navigation";
 import { useApp } from "@/context/DataContext";
-import { readStorage, STORAGE_KEYS, writeStorage } from "@/services/storage";
+import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/cn";
 import { Logo } from "@/components/ui/Logo";
 
@@ -14,14 +14,20 @@ interface SidebarProps {
 
 export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
   const { applications } = useApp();
-  const [collapsed, setCollapsed] = useState<boolean>(() =>
-    readStorage<boolean>(STORAGE_KEYS.sidebarCollapsed, false),
-  );
-  const pendingCount = applications.items.filter((item) => item.status === "pending").length;
-
-  useEffect(() => {
-    writeStorage(STORAGE_KEYS.sidebarCollapsed, collapsed);
-  }, [collapsed]);
+  const { user } = useAuth();
+  // État d'affichage uniquement (aucune persistance navigateur).
+  const [collapsed, setCollapsed] = useState<boolean>(false);
+  // Masquage indicatif : les droits réels sont contrôlés par le serveur à chaque requête.
+  const permissions = user?.permissions;
+  const visibleGroups = navGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !item.module || permissions?.[item.module]?.view === true),
+    }))
+    .filter((group) => group.items.length > 0);
+  const pendingCount = permissions?.applications?.view
+    ? applications.items.filter((item) => item.status === "pending").length
+    : 0;
 
   return (
     <>
@@ -80,7 +86,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
         </div>
 
         <nav className="no-scrollbar flex-1 overflow-y-auto px-4 py-2.5">
-          {navGroups.map((group, groupIndex) => {
+          {visibleGroups.map((group, groupIndex) => {
             const isPrincipal = groupIndex === 0;
             return (
               <div

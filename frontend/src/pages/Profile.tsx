@@ -27,18 +27,11 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { useApp } from "@/context/DataContext";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
-import { readStorage, writeStorage } from "@/services/storage";
+import { api, ApiError } from "@/services/api";
 import { cn } from "@/lib/cn";
-import { formatDate, formatDateTime, formatRelativeTime, isValidEmail } from "@/lib/format";
+import { formatDate, formatRelativeTime } from "@/lib/format";
 import { permissionActions, permissionModules, userStatusMeta } from "@/lib/labels";
-
-interface ProfilePreferences {
-  applicationEmails: boolean;
-  weeklyDigest: boolean;
-  securityAlerts: boolean;
-}
-
-const PREFERENCES_KEY = "afshci-admin:v1:profile-preferences";
+import type { ProfilePreferences } from "@/types";
 
 const defaultPreferences: ProfilePreferences = {
   applicationEmails: true,
@@ -55,26 +48,42 @@ interface ProfileFormState {
   avatar: string;
 }
 
-export function ProfilePage() {
-  const { user, updateSession } = useAuth();
-  const { users, roles, activities, logActivity } = useApp();
-  const toast = useToast();
-  const fullUser = users.items.find((item) => item.id === user?.id);
-  const role = roles.items.find((item) => item.id === (fullUser?.roleId ?? user?.roleId));
+type ProfileField = keyof ProfileFormState;
 
-  const [form, setForm] = useState<ProfileFormState>({
-    firstName: fullUser?.firstName ?? user?.firstName ?? "",
-    lastName: fullUser?.lastName ?? user?.lastName ?? "",
-    email: fullUser?.email ?? user?.email ?? "",
-    phone: fullUser?.phone ?? "",
-    jobTitle: fullUser?.jobTitle ?? user?.jobTitle ?? "",
-    avatar: fullUser?.avatar ?? user?.avatar ?? "",
+function extractFieldErrors(data: unknown): Partial<Record<ProfileField, string>> {
+  const result: Partial<Record<ProfileField, string>> = {};
+  if (!data || typeof data !== "object") return result;
+  const record = data as Record<string, unknown>;
+  (["firstName", "lastName", "email", "jobTitle"] as ProfileField[]).forEach((field) => {
+    const value = record[field];
+    if (Array.isArray(value) && typeof value[0] === "string") result[field] = value[0];
+    else if (typeof value === "string") result[field] = value;
   });
-  const [errors, setErrors] = useState<Partial<Record<keyof ProfileFormState, string>>>({});
-  const [preferences, setPreferences] = useState<ProfilePreferences>(() =>
-    readStorage<ProfilePreferences>(PREFERENCES_KEY, defaultPreferences),
-  );
+  return result;
+}
+
+export function ProfilePage() {
+  const { user, applySession } = useAuth();
+  const { activities } = useApp();
+  const toast = useToast();
+
+  const [form, setForm] = useState<ProfileFormState>(() => ({
+    firstName: user?.firstName ?? "",
+    lastName: user?.lastName ?? "",
+    email: user?.email ?? "",
+    phone: user?.phone ?? "",
+    jobTitle: user?.jobTitle ?? "",
+    avatar: user?.avatar ?? "",
+  }));
+  const [errors, setErrors] = useState<Partial<Record<ProfileField, string>>>({});
   const [saving, setSaving] = useState(false);
+  const [savingPreference, setSavingPreference] = useState<string | null>(null);
+  const [revoking, setRevoking] = useState(false);
+
+  // Rôle et permissions proviennent uniquement de la session renvoyée par le serveur.
+  const permissions = user?.permissions;
+  const role = user?.role ?? null;
+  const preferences: ProfilePreferences = user?.preferences ?? defaultPreferences;
 
   const userActivities = useMemo(
     () =>
@@ -86,73 +95,92 @@ export function ProfilePage() {
   );
 
   const permissionCount = useMemo(() => {
-    if (!role) return 0;
-    return permissionModules.reduce((sum, module) => {
-      return sum + permissionActions.filter((action) => role.permissions[module.key][action.key]).length;
-    }, 0);
-  }, [role]);
+    if (!permissions) return 0;
+    return permissionModules.reduce(
+      (sum, module) =>
+        sum + permissionActions.filter((action) => permissions[module.key][action.key]).length,
+      0,
+    );
+  }, [permissions]);
 
   const totalPermissions = permissionModules.length * permissionActions.length;
 
-  function saveProfile() {
-    const nextErrors: Partial<Record<keyof ProfileFormState, string>> = {};
-    if (form.firstName.trim().length < 2) nextErrors.firstName = "Indiquez votre prénom.";
-    if (form.lastName.trim().length < 2) nextErrors.lastName = "Indiquez votre nom.";
-    if (!isValidEmail(form.email)) nextErrors.email = "Saisissez une adresse e-mail valide.";
-    if (users.items.some((item) => item.email.toLowerCase() === form.email.trim().toLowerCase() && item.id !== fullUser?.id))
-      nextErrors.email = "Cette adresse e-mail est déjà utilisée par un autre compte.";
+  async function saveProfile() {
+    if (!user) return;
+    const nextErrors: Partial<Record<ProfileField, string>> = {};
+    if (!form.firstName.trim()) nextErrors.firstName = "Indiquez votre prénom.";
+    if (!form.lastName.trim()) nextErrors.lastName = "Indiquez votre nom.";
+    if (!form.email.trim()) nextErrors.email = "Indiquez votre adresse e-mail.";
     if (!form.jobTitle.trim()) nextErrors.jobTitle = "Indiquez votre fonction.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       toast.error("Formulaire incomplet", "Vérifiez les champs signalés.");
       return;
     }
-    if (!fullUser) {
-      toast.error("Profil introuvable", "Le compte n'existe plus dans la base de données.");
-      return;
-    }
     setSaving(true);
-    window.setTimeout(() => {
-      const payload = {
+    try {
+      // Le serveur valide et enregistre ; il renvoie la fiche utilisateur à jour.
+      const result = await api.updateProfile({
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
         email: form.email.trim().toLowerCase(),
         phone: form.phone.trim(),
         jobTitle: form.jobTitle.trim(),
-        avatar: form.avatar || undefined,
-      };
-      users.update(fullUser.id, payload);
-      updateSession({
-        firstName: payload.firstName,
-        lastName: payload.lastName,
-        email: payload.email,
-        jobTitle: payload.jobTitle,
-        avatar: payload.avatar,
+        avatar: form.avatar,
       });
-      logActivity("Mise à jour de son profil utilisateur", "Paramètres");
+      applySession(result.user);
+      toast.success("Profil mis à jour", "Vos informations personnelles ont été enregistrées sur le serveur.");
+    } catch (error) {
+      if (error instanceof ApiError) {
+        setErrors(extractFieldErrors(error.data));
+        toast.error("Enregistrement impossible", error.message);
+      } else {
+        toast.error("Enregistrement impossible", "Le serveur n'a pas pu enregistrer votre profil.");
+      }
+    } finally {
       setSaving(false);
-      toast.success("Profil mis à jour", "Vos informations personnelles ont été enregistrées.");
-    }, 380);
+    }
   }
 
-  function togglePreference(key: keyof ProfilePreferences) {
-    setPreferences((current) => {
-      const next = { ...current, [key]: !current[key] };
-      writeStorage(PREFERENCES_KEY, next);
-      return next;
-    });
-    toast.success("Préférence mise à jour", "Votre choix est enregistré sur cet appareil.");
+  async function togglePreference(key: keyof ProfilePreferences) {
+    if (!user || savingPreference) return;
+    setSavingPreference(key);
+    const next: ProfilePreferences = { ...preferences, [key]: !preferences[key] };
+    try {
+      const result = await api.updateProfile({ preferences: next });
+      applySession(result.user);
+      toast.success("Préférence mise à jour", "Votre choix est enregistré sur votre compte.");
+    } catch (error) {
+      toast.error(
+        "Enregistrement impossible",
+        error instanceof Error ? error.message : "Réessayez dans un instant.",
+      );
+    } finally {
+      setSavingPreference(null);
+    }
   }
 
-  function revokeOtherSessions() {
-    toast.success(
-      "Sessions révoquées (simulation)",
-      "Dans une version connectée, toutes les autres sessions seraient fermées.",
-    );
-    logActivity("Révocation des autres sessions simulée", "Connexion");
+  async function revokeOtherSessions() {
+    setRevoking(true);
+    try {
+      const result = await api.revokeOtherSessions();
+      toast.success(
+        "Autres sessions fermées",
+        result.revoked > 0
+          ? `${result.revoked} autre(s) session(s) ont été fermées sur le serveur.`
+          : "Aucune autre session active n'a été trouvée.",
+      );
+    } catch (error) {
+      toast.error(
+        "Action impossible",
+        error instanceof Error ? error.message : "Réessayez dans un instant.",
+      );
+    } finally {
+      setRevoking(false);
+    }
   }
 
-  if (!fullUser && !user) {
+  if (!user) {
     return (
       <EmptyState
         icon={UserRound}
@@ -163,13 +191,15 @@ export function ProfilePage() {
     );
   }
 
+  const status = user.status ?? "active";
+
   return (
     <div className="space-y-5">
       <PageHeader
         title="Mon profil"
         description="Gérez vos informations personnelles, vos préférences de notification et consultez les accès liés à votre rôle."
         actions={
-          <Button variant="gold" onClick={saveProfile} loading={saving}>
+          <Button variant="gold" onClick={() => void saveProfile()} loading={saving}>
             <Save className="h-4 w-4" />
             Enregistrer le profil
           </Button>
@@ -194,7 +224,7 @@ export function ProfilePage() {
                 lastName={form.lastName}
                 src={form.avatar}
                 size="xl"
-                status={fullUser?.status}
+                status={status}
                 className="ring-4 ring-white"
               />
               <div className="pb-1">
@@ -202,11 +232,9 @@ export function ProfilePage() {
                   <h2 className="text-lg font-semibold tracking-tight text-ink-900">
                     {form.firstName} {form.lastName}
                   </h2>
-                  {fullUser ? (
-                    <Badge tone={userStatusMeta[fullUser.status].tone} dot>
-                      {userStatusMeta[fullUser.status].label}
-                    </Badge>
-                  ) : null}
+                  <Badge tone={userStatusMeta[status].tone} dot>
+                    {userStatusMeta[status].label}
+                  </Badge>
                 </div>
                 <p className="mt-0.5 text-[11.5px] text-ink-500">{form.jobTitle} · {role?.name ?? "Administrateur"}</p>
               </div>
@@ -217,7 +245,7 @@ export function ProfilePage() {
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-[10px] text-ink-500">
                 <Clock3 className="h-3 w-3 text-ink-400" />
-                {fullUser?.lastLogin ? `Dernière connexion ${formatRelativeTime(fullUser.lastLogin)}` : "Première session"}
+                {user.lastLogin ? `Dernière connexion ${formatRelativeTime(user.lastLogin)}` : "Première session"}
               </span>
             </div>
           </div>
@@ -229,7 +257,7 @@ export function ProfilePage() {
           <Card>
             <CardHeader
               title="Informations personnelles"
-              description="Ces informations sont visibles dans l'annuaire de l'équipe et dans le journal."
+              description="Ces informations sont enregistrées sur le serveur et visibles dans l'annuaire de l'équipe."
             />
             <div className="space-y-4 p-5">
               <div className="grid gap-4 sm:grid-cols-2">
@@ -286,8 +314,8 @@ export function ProfilePage() {
                 <div className="flex-1 rounded-lg border border-ink-100 bg-ink-50/60 p-3.5">
                   <p className="text-[11px] font-medium text-ink-700">Identité visuelle</p>
                   <p className="mt-1 text-[10.5px] leading-5 text-ink-500">
-                    L&apos;avatar est stocké localement. Sans photo, les initiales sont affichées avec une
-                    couleur générée automatiquement.
+                    La photo est enregistrée sur le serveur avec votre profil. Sans photo, les initiales sont
+                    affichées avec une couleur générée automatiquement.
                   </p>
                   {form.avatar ? (
                     <Button variant="ghost" size="sm" className="mt-2" onClick={() => setForm((current) => ({ ...current, avatar: "" }))}>
@@ -304,9 +332,11 @@ export function ProfilePage() {
               title="Activité récente"
               description="Dernières actions enregistrées sous votre nom."
               action={
-                <Link to="/admin/journal" className="text-[10px] font-medium text-brand-700 hover:text-brand-900">
-                  Journal complet
-                </Link>
+                permissions?.settings?.view ? (
+                  <Link to="/admin/journal" className="text-[10px] font-medium text-brand-700 hover:text-brand-900">
+                    Journal complet
+                  </Link>
+                ) : null
               }
             />
             <div className="p-3">
@@ -346,7 +376,9 @@ export function ProfilePage() {
               </div>
               <div className="space-y-2">
                 {permissionModules.slice(0, 4).map((module) => {
-                  const allowed = permissionActions.filter((action) => role?.permissions[module.key][action.key]).length;
+                  const allowed = permissions
+                    ? permissionActions.filter((action) => permissions[module.key][action.key]).length
+                    : 0;
                   return (
                     <div key={module.key} className="flex items-center justify-between gap-2 text-[10.5px]">
                       <span className="text-ink-600">{module.label}</span>
@@ -357,12 +389,14 @@ export function ProfilePage() {
                   );
                 })}
               </div>
-              <Link to="/admin/utilisateurs" className="inline-flex text-[10.5px] font-medium text-brand-700 hover:text-brand-900">
-                Voir tous les rôles et permissions
-              </Link>
+              {permissions?.settings?.view ? (
+                <Link to="/admin/utilisateurs" className="inline-flex text-[10.5px] font-medium text-brand-700 hover:text-brand-900">
+                  Voir tous les rôles et permissions
+                </Link>
+              ) : null}
               <div className="rounded-lg border border-gold-100 bg-gold-50/60 px-3.5 py-2.5 text-[10px] leading-5 text-gold-900">
-                Les permissions affichées décrivent votre rôle. La maquette ne bloque pas encore les
-                actions module par module.
+                Les permissions sont contrôlées par le serveur à chaque requête. Une action non autorisée
+                est refusée, même si l&apos;interface l&apos;affichait.
               </div>
             </div>
           </Card>
@@ -370,7 +404,7 @@ export function ProfilePage() {
           <Card>
             <CardHeader
               title="Préférences de notification"
-              description="Choix enregistrés sur cet appareil."
+              description="Choix enregistrés sur votre compte."
               action={<Bell className="h-4 w-4 text-ink-400" />}
             />
             <div className="space-y-3.5 p-5">
@@ -386,7 +420,8 @@ export function ProfilePage() {
                   </div>
                   <Toggle
                     checked={preferences[preference.key]}
-                    onChange={() => togglePreference(preference.key)}
+                    onChange={() => void togglePreference(preference.key)}
+                    disabled={savingPreference !== null}
                     label={preference.title}
                     size="sm"
                   />
@@ -398,16 +433,18 @@ export function ProfilePage() {
           <Card>
             <CardHeader
               title="Sécurité du compte"
-              description="Informations sur l'authentification de démonstration."
+              description="Authentification et session gérées par le serveur."
               action={<LockKeyhole className="h-4 w-4 text-ink-400" />}
             />
             <div className="space-y-3 p-5">
               <div className="flex items-center justify-between gap-3 rounded-lg border border-ink-100 px-3.5 py-2.5">
                 <div>
                   <p className="text-[11px] font-medium text-ink-700">Mot de passe</p>
-                  <p className="mt-0.5 text-[9.5px] text-ink-400">Commun à tous les comptes de démonstration</p>
+                  <p className="mt-0.5 text-[9.5px] text-ink-400">
+                    Défini par le super administrateur. Contactez-le pour le réinitialiser.
+                  </p>
                 </div>
-                <code className="rounded bg-ink-50 px-2 py-1 text-[9.5px] text-ink-600 ring-1 ring-ink-200">afshci2026</code>
+                <Badge tone="brand">Protégé</Badge>
               </div>
               <div className="flex items-center justify-between gap-3 rounded-lg border border-ink-100 px-3.5 py-2.5">
                 <div>
@@ -415,17 +452,25 @@ export function ProfilePage() {
                     <Laptop className="h-3.5 w-3.5 text-ink-400" />
                     Session actuelle
                   </p>
-                  <p className="mt-0.5 text-[9.5px] text-ink-400">Navigateur · {formatDateTime(new Date())}</p>
+                  <p className="mt-0.5 text-[9.5px] text-ink-400">
+                    Cookie de session HttpOnly · protection CSRF active
+                  </p>
                 </div>
                 <Badge tone="emerald" dot>Active</Badge>
               </div>
-              <Button variant="outline" size="sm" fullWidth onClick={revokeOtherSessions}>
+              <Button
+                variant="outline"
+                size="sm"
+                fullWidth
+                onClick={() => void revokeOtherSessions()}
+                loading={revoking}
+              >
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Révoquer les autres sessions (simulé)
+                Révoquer les autres sessions
               </Button>
               <p className="text-[9px] leading-4 text-ink-400">
-                La connexion est une simulation locale. Le mot de passe n&apos;est pas réellement modifiable
-                dans cette maquette.
+                La session est ouverte et contrôlée par le serveur : le navigateur ne conserve aucune donnée
+                d&apos;authentification. Elle expire automatiquement après 8 heures.
               </p>
             </div>
           </Card>
@@ -438,11 +483,11 @@ export function ProfilePage() {
             <dl className="mt-2.5 space-y-2 text-[10.5px]">
               <div className="flex justify-between gap-2">
                 <dt className="text-ink-400">Créé le</dt>
-                <dd className="text-ink-700">{fullUser?.createdAt ? formatDate(fullUser.createdAt) : "—"}</dd>
+                <dd className="text-ink-700">{user.createdAt ? formatDate(user.createdAt) : "—"}</dd>
               </div>
               <div className="flex justify-between gap-2">
                 <dt className="text-ink-400">Identifiant</dt>
-                <dd className="font-mono text-[9.5px] text-ink-600">{user?.id}</dd>
+                <dd className="font-mono text-[9.5px] text-ink-600">{user.id}</dd>
               </div>
               <div className="flex justify-between gap-2">
                 <dt className="text-ink-400">Localisation</dt>

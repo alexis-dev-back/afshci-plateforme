@@ -35,9 +35,16 @@ def health(_request):
 
 urlpatterns = [
     path("health/", health),
+    path("auth/csrf/", views.csrf_view, name="auth-csrf"),
     path("auth/login/", views.LoginView.as_view(), name="auth-login"),
     path("auth/me/", views.MeView.as_view(), name="auth-me"),
     path("auth/logout/", views.LogoutView.as_view(), name="auth-logout"),
+    path("auth/profile/", views.ProfileView.as_view(), name="auth-profile"),
+    path(
+        "auth/sessions/revoke-others/",
+        views.RevokeOtherSessionsView.as_view(),
+        name="auth-revoke-others",
+    ),
     path("bootstrap/public/", views.PublicBootstrapView.as_view(), name="bootstrap-public"),
     path("bootstrap/admin/", views.AdminBootstrapView.as_view(), name="bootstrap-admin"),
     path("settings/", views.SettingsView.as_view(), name="settings"),

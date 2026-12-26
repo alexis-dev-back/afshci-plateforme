@@ -25,6 +25,7 @@ import { getRouteTitle } from "@/data/navigation";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/context/ToastContext";
+import type { PermissionModule } from "@/types";
 
 interface TopbarProps {
   onOpenSidebar: () => void;
@@ -43,19 +44,22 @@ interface SearchGroup {
   results: SearchResult[];
 }
 
-const quickLinks = [
-  { label: "Actualités", to: "/admin/actualites", icon: Newspaper },
-  { label: "Membres", to: "/admin/membres", icon: Users },
-  { label: "Demandes d'adhésion", to: "/admin/adhesions", icon: UserPlus },
-  { label: "Journal d'activités", to: "/admin/journal", icon: CalendarDays },
+const quickLinks: { label: string; to: string; icon: LucideIcon; module: PermissionModule }[] = [
+  { label: "Actualités", to: "/admin/actualites", icon: Newspaper, module: "content" },
+  { label: "Membres", to: "/admin/membres", icon: Users, module: "members" },
+  { label: "Demandes d'adhésion", to: "/admin/adhesions", icon: UserPlus, module: "applications" },
+  { label: "Journal d'activités", to: "/admin/journal", icon: CalendarDays, module: "settings" },
 ];
 
 export function Topbar({ onOpenSidebar }: TopbarProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const { members, news, events, partners, applications, activities, roles, logActivity } = useApp();
+  const { members, news, events, partners, applications } = useApp();
   const toast = useToast();
+  const permissions = user?.permissions;
+  const canView = (module: PermissionModule) => permissions?.[module]?.view === true;
+  const visibleQuickLinks = quickLinks.filter((link) => canView(link.module));
   const isDashboard = location.pathname === "/admin";
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -100,13 +104,17 @@ export function Topbar({ onOpenSidebar }: TopbarProps) {
 
   const pendingApplications = useMemo(
     () =>
-      applications.items
-        .filter((application) => application.status === "pending")
-        .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)),
-    [applications.items],
+      canView("applications")
+        ? applications.items
+            .filter((application) => application.status === "pending")
+            .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))
+        : [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [applications.items, permissions],
   );
 
   const upcomingEvents = useMemo(() => {
+    if (!canView("events")) return [];
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     return events.items
@@ -117,12 +125,12 @@ export function Topbar({ onOpenSidebar }: TopbarProps) {
       )
       .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))
       .slice(0, 3);
-  }, [events.items]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [events.items, permissions]);
 
-  const role = roles.items.find((item) => item.id === user?.roleId);
   const title = getRouteTitle(location.pathname);
   const displayName = `${user?.firstName ?? "Admin"} ${user?.lastName ?? "AFSHCI"}`;
-  const roleName = role?.name ?? "Administrateur";
+  const roleName = user?.role?.name ?? "Administrateur";
 
   const normalizedQuery = query.trim().toLowerCase();
   const groups = useMemo<SearchGroup[]>(() => {
@@ -201,9 +209,8 @@ export function Topbar({ onOpenSidebar }: TopbarProps) {
     }
   }
 
-  function handleLogout() {
-    logActivity("Déconnexion de l'interface", "Connexion");
-    logout();
+  async function handleLogout() {
+    await logout();
     toast.success("Vous êtes déconnecté", "À bientôt sur l'espace administrateur AFSHCI.");
     navigate("/login");
   }
@@ -426,19 +433,21 @@ export function Topbar({ onOpenSidebar }: TopbarProps) {
                       <UserRound className="h-4 w-4 text-ink-400" />
                       Mon profil
                     </NavLink>
-                    <NavLink
-                      to="/admin/configuration"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-xs font-medium text-ink-600 transition hover:bg-brand-50/70 hover:text-ink-900"
-                    >
-                      <Settings className="h-4 w-4 text-ink-400" />
-                      Configuration du site
-                    </NavLink>
+                    {canView("settings") ? (
+                      <NavLink
+                        to="/admin/configuration"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-xs font-medium text-ink-600 transition hover:bg-brand-50/70 hover:text-ink-900"
+                      >
+                        <Settings className="h-4 w-4 text-ink-400" />
+                        Configuration du site
+                      </NavLink>
+                    ) : null}
                   </div>
                   <div className="border-t border-ink-100 p-1.5">
                     <button
                       type="button"
-                      onClick={handleLogout}
+                      onClick={() => void handleLogout()}
                       className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left text-xs font-medium text-red-600 transition hover:bg-red-50"
                     >
                       <LogOut className="h-4 w-4" />
@@ -447,9 +456,7 @@ export function Topbar({ onOpenSidebar }: TopbarProps) {
                   </div>
                   <p className="border-t border-ink-100 bg-ink-50/60 px-4 py-2.5 text-[9px] text-ink-400">
                     Dernière connexion{" "}
-                    {activities.items[0]
-                      ? formatRelativeTime(activities.items[0].date)
-                      : "—"}
+                    {user?.lastLogin ? formatRelativeTime(user.lastLogin) : "—"}
                   </p>
                 </div>
               ) : null}
@@ -497,7 +504,7 @@ export function Topbar({ onOpenSidebar }: TopbarProps) {
                   <p className="px-2.5 pb-1.5 pt-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-ink-400">
                     Accès rapides
                   </p>
-                  {quickLinks.map((link) => {
+                  {visibleQuickLinks.map((link) => {
                     const Icon = link.icon;
                     return (
                       <button

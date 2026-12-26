@@ -13,6 +13,7 @@ import type {
   NewsArticle,
   Newsletter,
   Partner,
+  ProfileUpdateInput,
   Role,
   SessionUser,
   SitePage,
@@ -20,8 +21,15 @@ import type {
   SocialPost,
   User,
 } from "@/types";
-import { readStorage, removeStorage, STORAGE_KEYS, writeStorage } from "@/services/storage";
 
+/**
+ * Client API AFSHCI.
+ *
+ * Sécurité : aucune donnée d'authentification n'est stockée par le front-end.
+ * La session est portée par un cookie HttpOnly posé par le serveur (invisible
+ * du JavaScript) ; le cookie CSRF lisible (csrftoken) est uniquement recopié
+ * dans l'en-tête X-CSRFToken pour les requêtes mutantes.
+ */
 const API_BASE = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 
 export class ApiError extends Error {
@@ -36,49 +44,92 @@ export class ApiError extends Error {
   }
 }
 
-export function getToken(): string | null {
-  return readStorage<string | null>(STORAGE_KEYS.token, null);
+export function readCsrfCookie(): string | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]*)/);
+  return match ? decodeURIComponent(match[1]) : null;
 }
 
-export function setToken(token: string | null): void {
-  if (token) writeStorage(STORAGE_KEYS.token, token);
-  else removeStorage(STORAGE_KEYS.token);
+let csrfRequest: Promise<void> | null = null;
+
+async function fetchCsrfCookie(): Promise<void> {
+  if (!csrfRequest) {
+    csrfRequest = fetch(`${API_BASE}/auth/csrf/`, {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    })
+      .then(() => undefined)
+      .catch(() => undefined)
+      .finally(() => {
+        csrfRequest = null;
+      });
+  }
+  return csrfRequest;
+}
+
+async function ensureCsrfToken(): Promise<string> {
+  let token = readCsrfCookie();
+  if (!token) {
+    await fetchCsrfCookie();
+    token = readCsrfCookie();
+  }
+  return token ?? "";
+}
+
+function firstMessage(value: unknown): string | null {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) {
+    for (const entry of value) {
+      const message = firstMessage(entry);
+      if (message) return message;
+    }
+    return null;
+  }
+  if (value && typeof value === "object") {
+    for (const entry of Object.values(value as Record<string, unknown>)) {
+      const message = firstMessage(entry);
+      if (message) return message;
+    }
+  }
+  return null;
 }
 
 function extractError(data: unknown, fallback: string): string {
   if (!data) return fallback;
   if (typeof data === "string") return data;
-  if (Array.isArray(data)) return String(data[0] ?? fallback);
-  if (typeof data === "object") {
+  if (typeof data === "object" && !Array.isArray(data)) {
     const record = data as Record<string, unknown>;
     if (typeof record.detail === "string") return record.detail;
-    for (const value of Object.values(record)) {
-      if (typeof value === "string") return value;
-      if (Array.isArray(value) && value.length > 0) return String(value[0]);
-    }
   }
-  return fallback;
+  return firstMessage(data) ?? fallback;
 }
 
 interface RequestOptions {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
-  auth?: boolean;
   signal?: AbortSignal;
+  retryOnCsrf?: boolean;
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, auth = true, signal } = options;
+  const { method = "GET", body, signal, retryOnCsrf = true } = options;
+  const mutating = method !== "GET";
   const headers: Record<string, string> = { Accept: "application/json" };
-  const token = getToken();
-  if (auth && token) headers.Authorization = `Token ${token}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (mutating) {
+    const token = await ensureCsrfToken();
+    if (token) headers["X-CSRFToken"] = token;
+  }
 
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${path}`, {
       method,
       headers,
+      credentials: "include",
+      cache: "no-store",
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal,
     });
@@ -100,14 +151,16 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   }
 
   if (!response.ok) {
-    if (response.status === 401 && auth && token) {
+    const message = extractError(data, `Le serveur a renvoyé une erreur (${response.status}).`);
+    // Cookie CSRF expiré ou renouvelé (ex. après connexion) : un seul nouvel essai.
+    if (response.status === 403 && mutating && retryOnCsrf && /csrf/i.test(message)) {
+      await fetchCsrfCookie();
+      return request<T>(path, { ...options, retryOnCsrf: false });
+    }
+    if (response.status === 401 && !path.startsWith("/auth/login") && !path.startsWith("/auth/me")) {
       window.dispatchEvent(new CustomEvent("afshci:unauthorized"));
     }
-    throw new ApiError(
-      extractError(data, `Le serveur a renvoyé une erreur (${response.status}).`),
-      response.status,
-      data,
-    );
+    throw new ApiError(message, response.status, data);
   }
 
   return data as T;
@@ -143,8 +196,7 @@ export interface ApplicationInput {
   function: string;
   city: string;
   message: string;
-  submittedAt: string;
-  privacyConsentAt: string;
+  consent: boolean;
 }
 
 export interface SubscriptionInput {
@@ -153,15 +205,16 @@ export interface SubscriptionInput {
   phone?: string;
   consent: boolean;
   source?: string;
-  createdAt?: string;
 }
 
 export const api = {
+  csrf() {
+    return request<{ status: string }>("/auth/csrf/");
+  },
   login(email: string, password: string) {
-    return request<{ token: string; user: SessionUser }>("/auth/login/", {
+    return request<{ user: SessionUser }>("/auth/login/", {
       method: "POST",
       body: { email, password },
-      auth: false,
     });
   },
   me() {
@@ -170,8 +223,14 @@ export const api = {
   logout() {
     return request<void>("/auth/logout/", { method: "POST" });
   },
+  updateProfile(patch: ProfileUpdateInput) {
+    return request<{ user: SessionUser }>("/auth/profile/", { method: "PATCH", body: patch });
+  },
+  revokeOtherSessions() {
+    return request<{ revoked: number }>("/auth/sessions/revoke-others/", { method: "POST" });
+  },
   publicBootstrap(signal?: AbortSignal) {
-    return request<BootstrapPayload>("/bootstrap/public/", { auth: false, signal });
+    return request<BootstrapPayload>("/bootstrap/public/", { signal });
   },
   adminBootstrap(signal?: AbortSignal) {
     return request<BootstrapPayload>("/bootstrap/admin/", { signal });
@@ -180,13 +239,12 @@ export const api = {
     return request<SiteSettings>("/settings/", { method: "PATCH", body: patch });
   },
   createApplication(input: ApplicationInput) {
-    return request<Application>("/applications/", { method: "POST", body: input, auth: false });
+    return request<Application>("/applications/", { method: "POST", body: input });
   },
   createSubscription(input: SubscriptionInput) {
     return request<{ id: string }>("/newsletter-subscriptions/", {
       method: "POST",
-      body: { ...input, createdAt: input.createdAt ?? new Date().toISOString() },
-      auth: false,
+      body: input,
     });
   },
   createRecord<T extends BaseEntity>(endpoint: string, payload: T) {

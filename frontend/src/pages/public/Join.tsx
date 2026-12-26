@@ -44,8 +44,8 @@ export function JoinPage() {
     if (submitting) return;
     setSubmitError("");
     setSubmitting(true);
-    const now = new Date().toISOString();
     try {
+      // Le serveur valide les champs, fixe le statut « pending » et horodate la demande.
       const saved = await api.createApplication({
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
@@ -55,8 +55,7 @@ export function JoinPage() {
         function: form.function.trim(),
         city: form.city.trim(),
         message: form.message.trim(),
-        submittedAt: now,
-        privacyConsentAt: now,
+        consent: privacyAccepted,
       });
       applications.replace([saved, ...applications.items]);
       toast.success(

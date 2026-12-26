@@ -8,8 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import type { SessionUser } from "@/types";
-import { api, ApiError, getToken, setToken } from "@/services/api";
-import { readStorage, removeStorage, STORAGE_KEYS, writeStorage } from "@/services/storage";
+import { api, ApiError } from "@/services/api";
 
 interface LoginResult {
   ok: boolean;
@@ -19,67 +18,66 @@ interface LoginResult {
 interface AuthContextValue {
   user: SessionUser | null;
   isAuthenticated: boolean;
+  /** Vrai tant que le serveur n'a pas répondu sur l'état de la session (/auth/me/). */
+  loading: boolean;
   login: (email: string, password: string) => Promise<LoginResult>;
-  logout: () => void;
+  logout: () => Promise<void>;
+  /** Met à jour les informations d'affichage à partir d'une réponse serveur. */
   updateSession: (patch: Partial<SessionUser>) => void;
+  /** Remplace la session par la fiche utilisateur renvoyée par le serveur. */
+  applySession: (fresh: SessionUser) => void;
+  /** Interroge à nouveau le serveur pour rafraîchir l'utilisateur et ses permissions. */
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function readSession(): SessionUser | null {
-  const token = getToken();
-  const session = readStorage<SessionUser | null>(STORAGE_KEYS.session, null);
-  if (!token || !session?.id) return null;
-  return session;
-}
-
-function persistSession(session: SessionUser): void {
-  writeStorage(STORAGE_KEYS.session, session);
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<SessionUser | null>(() => readSession());
+  const [user, setUser] = useState<SessionUser | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const clearLocalSession = useCallback(() => {
-    setToken(null);
-    removeStorage(STORAGE_KEYS.session);
-    setUser(null);
-  }, []);
-
-  // Vérifie le jeton enregistré auprès de l'API au démarrage.
+  // Au démarrage : le serveur est la seule source de vérité sur la session.
+  // Aucun état d'authentification n'est lu dans le navigateur.
   useEffect(() => {
-    if (!getToken()) return;
     let cancelled = false;
+    void api.csrf().catch(() => undefined);
     api
       .me()
       .then(({ user: fresh }) => {
-        if (cancelled || !getToken()) return;
-        setUser(fresh);
-        persistSession(fresh);
+        if (!cancelled) setUser(fresh);
       })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        if (error instanceof ApiError && error.status === 401) clearLocalSession();
+      .catch(() => {
+        if (!cancelled) setUser(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [clearLocalSession]);
+  }, []);
 
-  // Toute réponse 401 de l'API (jeton expiré ou révoqué) ferme la session locale.
+  const refreshUser = useCallback(async () => {
+    try {
+      const { user: fresh } = await api.me();
+      setUser(fresh);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) setUser(null);
+    }
+  }, []);
+
+  // Toute réponse 401 de l'API (session expirée ou révoquée) ferme l'affichage connecté.
   useEffect(() => {
     function onUnauthorized() {
-      clearLocalSession();
+      setUser(null);
     }
     window.addEventListener("afshci:unauthorized", onUnauthorized);
     return () => window.removeEventListener("afshci:unauthorized", onUnauthorized);
-  }, [clearLocalSession]);
+  }, []);
 
   const login = useCallback(async (email: string, password: string): Promise<LoginResult> => {
     try {
       const result = await api.login(email.trim().toLowerCase(), password);
-      setToken(result.token);
-      persistSession(result.user);
       setUser(result.user);
       return { ok: true };
     } catch (error) {
@@ -96,34 +94,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const logout = useCallback(() => {
-    const token = getToken();
-    if (token) {
-      void api.logout().catch(() => {
-        /* Le jeton sera de toute façon supprimé côté navigateur. */
-      });
+  const logout = useCallback(async () => {
+    try {
+      await api.logout();
+    } catch {
+      /* Session déjà fermée côté serveur : on efface simplement l'affichage. */
     }
-    clearLocalSession();
-  }, [clearLocalSession]);
+    setUser(null);
+  }, []);
 
   const updateSession = useCallback((patch: Partial<SessionUser>) => {
-    setUser((current) => {
-      if (!current) return current;
-      const next = { ...current, ...patch };
-      persistSession(next);
-      return next;
-    });
+    setUser((current) => (current ? { ...current, ...patch } : current));
+  }, []);
+
+  const applySession = useCallback((fresh: SessionUser) => {
+    setUser(fresh);
   }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
       isAuthenticated: Boolean(user),
+      loading,
       login,
       logout,
       updateSession,
+      applySession,
+      refreshUser,
     }),
-    [user, login, logout, updateSession],
+    [user, loading, login, logout, updateSession, applySession, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

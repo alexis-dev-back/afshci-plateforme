@@ -26,15 +26,14 @@ interface LocationState {
 const showDemoAccounts = import.meta.env.VITE_SHOW_DEMO_ACCOUNTS !== "false";
 
 export function LoginPage() {
-  const { isAuthenticated, login } = useAuth();
-  const { members, events, partners, logActivity } = useApp();
+  const { isAuthenticated, loading: authLoading, login } = useAuth();
+  const { members, events, partners } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
   const toast = useToast();
   const [email, setEmail] = useState(showDemoAccounts ? "admin@afshci.ci" : "");
   const [password, setPassword] = useState(showDemoAccounts ? DEMO_PASSWORD : "");
   const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -42,6 +41,14 @@ export function LoginPage() {
     () => members.items.filter((member) => member.status === "active").length,
     [members.items],
   );
+
+  if (authLoading) {
+    return (
+      <div role="status" className="flex min-h-[100dvh] items-center justify-center bg-white px-5 text-sm font-medium text-[#6B2189]">
+        Vérification de la session…
+      </div>
+    );
+  }
 
   if (isAuthenticated) return <Navigate to="/admin" replace />;
 
@@ -63,7 +70,6 @@ export function LoginPage() {
       setError(result.error ?? "Connexion impossible.");
       return;
     }
-    window.setTimeout(() => logActivity("Connexion à l'interface d'administration", "Connexion"), 0);
     toast.success("Connexion réussie", "Bienvenue dans votre espace administrateur.");
     const state = location.state as LocationState | null;
     navigate(state?.from && state.from !== "/login" ? state.from : "/admin", { replace: true });
@@ -213,20 +219,9 @@ export function LoginPage() {
               }
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="flex cursor-pointer items-center gap-2 text-[11.5px] text-ink-600">
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  onChange={(event) => setRemember(event.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-ink-300 text-brand-800 focus:ring-brand-300"
-                />
-                Garder ma session ouverte
-              </label>
-              <span className="text-[11px] text-ink-400" title="Fonction disponible dans la version finale">
-                Mot de passe oublié ?
-              </span>
-            </div>
+            <p className="text-[11px] leading-5 text-ink-400">
+              Votre session est ouverte par le serveur et expire automatiquement après 8 heures.
+            </p>
 
             {error ? (
               <div

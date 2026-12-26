@@ -282,12 +282,48 @@ export interface DashboardData {
   topPages: { label: string; value: number; percentage: number }[];
 }
 
+export interface ProfilePreferences {
+  applicationEmails: boolean;
+  weeklyDigest: boolean;
+  securityAlerts: boolean;
+}
+
+export interface SessionRole {
+  id: string;
+  name: string;
+  description: string;
+  permissions: PermissionMap;
+  locked?: boolean;
+}
+
+/**
+ * Utilisateur connecté tel que renvoyé par le serveur (/auth/me/, /auth/login/).
+ * Les permissions et le rôle sont calculés côté serveur : le front-end se
+ * contente de les afficher (masquage indicatif de l'interface).
+ */
 export interface SessionUser {
   id: string;
   firstName: string;
   lastName: string;
   email: string;
+  phone?: string;
   roleId: string;
+  status?: EntityStatus;
+  lastLogin?: string;
+  createdAt?: string;
   jobTitle: string;
   avatar?: string;
+  permissions: PermissionMap;
+  role: SessionRole | null;
+  preferences: ProfilePreferences;
+}
+
+export interface ProfileUpdateInput {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  jobTitle?: string;
+  avatar?: string;
+  preferences?: Partial<ProfilePreferences>;
 }

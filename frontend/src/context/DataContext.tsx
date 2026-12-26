@@ -31,10 +31,17 @@ import type {
   User,
 } from "@/types";
 import { seedSettings } from "@/data/seed";
-import { makeId } from "@/services/storage";
-import { api, ApiError, getToken, type BootstrapPayload } from "@/services/api";
+import { api, ApiError, type BootstrapPayload } from "@/services/api";
 import { useAuth } from "./AuthContext";
 import { useToast } from "./ToastContext";
+
+/** Identifiant temporaire pour l'affichage optimiste (remplacé par l'identifiant serveur). */
+function makeId(prefix: string): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+  }
+  return `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
 
 export interface CollectionApi<T extends BaseEntity> {
   items: T[];
@@ -172,8 +179,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
   const [data, setData] = useState<Snapshot>(EMPTY_SNAPSHOT);
   const refreshSeq = useRef(0);
-  const isAuthenticatedRef = useRef(false);
-  isAuthenticatedRef.current = Boolean(user) && Boolean(getToken());
+  // L'identité vient uniquement de AuthContext (elle-même alimentée par /auth/me/).
+  const userRef = useRef(user);
+  userRef.current = user;
 
   const setList = useCallback(
     (key: CollectionKey, updater: (items: BaseEntity[]) => BaseEntity[]) => {
@@ -197,7 +205,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     const seq = ++refreshSeq.current;
-    const admin = isAuthenticatedRef.current && Boolean(getToken());
+    const admin = Boolean(userRef.current);
     try {
       const payload = admin ? await api.adminBootstrap() : await api.publicBootstrap();
       if (seq !== refreshSeq.current) return;
@@ -212,27 +220,27 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   }, [toast]);
 
-  // Charge les données publiques au démarrage, puis les données complètes dès qu'un
-  // administrateur est connecté (et inversement à la déconnexion).
+  // Charge les données publiques au démarrage, puis les données complètes dès que
+  // le serveur confirme qu'un administrateur est connecté (et inversement à la déconnexion).
   useEffect(() => {
     void refresh();
   }, [user?.id, refresh]);
 
+  // Chaque mutation est envoyée au serveur, qui seul valide, autorise et enregistre.
+  // En cas de refus (401/403/400), l'affichage revient à l'état enregistré en base.
   const createEntity = useCallback(
     <T extends BaseEntity,>(key: CollectionKey, prefix: string, input: Omit<T, "id">): T => {
       const entity = { ...input, id: makeId(prefix) } as T;
       setList(key, (items) => [entity, ...items]);
-      if (getToken() && isAuthenticatedRef.current) {
-        void api
-          .createRecord<T>(ENDPOINTS[key], entity)
-          .then((saved) => {
-            setList(key, (items) => items.map((item) => (item.id === entity.id ? saved : item)));
-          })
-          .catch((error: unknown) => {
-            reportFailure(error);
-            void refresh();
-          });
-      }
+      void api
+        .createRecord<T>(ENDPOINTS[key], entity)
+        .then((saved) => {
+          setList(key, (items) => items.map((item) => (item.id === entity.id ? saved : item)));
+        })
+        .catch((error: unknown) => {
+          reportFailure(error);
+          void refresh();
+        });
       return entity;
     },
     [refresh, reportFailure, setList],
@@ -243,17 +251,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setList(key, (items) =>
         items.map((item) => (item.id === id ? ({ ...item, ...patch } as BaseEntity) : item)),
       );
-      if (getToken() && isAuthenticatedRef.current) {
-        void api
-          .updateRecord<BaseEntity>(ENDPOINTS[key], id, patch)
-          .then((saved) => {
-            setList(key, (items) => items.map((item) => (item.id === id ? saved : item)));
-          })
-          .catch((error: unknown) => {
-            reportFailure(error);
-            void refresh();
-          });
-      }
+      void api
+        .updateRecord<BaseEntity>(ENDPOINTS[key], id, patch)
+        .then((saved) => {
+          setList(key, (items) => items.map((item) => (item.id === id ? saved : item)));
+        })
+        .catch((error: unknown) => {
+          reportFailure(error);
+          void refresh();
+        });
     },
     [refresh, reportFailure, setList],
   );
@@ -261,12 +267,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const deleteEntity = useCallback(
     (key: CollectionKey, id: string) => {
       setList(key, (items) => items.filter((item) => item.id !== id));
-      if (getToken() && isAuthenticatedRef.current) {
-        void api.deleteRecord(ENDPOINTS[key], id).catch((error: unknown) => {
-          reportFailure(error);
-          void refresh();
-        });
-      }
+      void api.deleteRecord(ENDPOINTS[key], id).catch((error: unknown) => {
+        reportFailure(error);
+        void refresh();
+      });
     },
     [refresh, reportFailure, setList],
   );
@@ -319,7 +323,6 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const updateSettings = useCallback(
     (patch: Partial<SiteSettings>) => {
       setData((previous) => ({ ...previous, settings: { ...previous.settings, ...patch } }));
-      if (!getToken() || !isAuthenticatedRef.current) return;
       void api
         .updateSettings(patch)
         .then((server) => {
@@ -335,24 +338,18 @@ export function DataProvider({ children }: { children: ReactNode }) {
     [refresh, reportFailure],
   );
 
+  // Le journal d'activités est tenu par le serveur : le front-end n'écrit plus
+  // d'entrées (les appels historiques à logActivity restent sans effet).
   const logActivity = useCallback(
     (
-      action: string,
-      module: ActivityModule,
-      result: "success" | "failure" = "success",
-      details?: string,
+      _action: string,
+      _module: ActivityModule,
+      _result: "success" | "failure" = "success",
+      _details?: string,
     ) => {
-      const actor = user ? `${user.firstName} ${user.lastName}` : "Système";
-      collections.activities.create({
-        user: actor,
-        action,
-        module,
-        result,
-        details,
-        date: new Date().toISOString(),
-      });
+      /* journalisation serveur uniquement */
     },
-    [collections.activities, user],
+    [],
   );
 
   // Les données sont désormais stockées côté serveur : « réinitialiser » recharge
