@@ -1,0 +1,22 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.vercel/
+.env
+.env.local
+.env.*.local
+*.log
+
+# Backend
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+backend/.env
+backend/.env.*
+!backend/.env.example
+!frontend/.env.example
+backend/.vercel/

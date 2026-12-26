@@ -1,0 +1,74 @@
+[
+  {
+    "id": "faq-001",
+    "question": "Comment devenir membre de l'AFSHCI ?",
+    "answer": "Toute femme professionnelle du secteur hôtelier, de la restauration ou du tourisme peut adresser une demande d'adhésion via le formulaire en ligne. Le dossier est examiné par la commission Adhésions & Accueil, qui vous contacte sous dix jours ouvrés.",
+    "category": "Adhésion",
+    "published": true,
+    "order": 1,
+    "updatedAt": "2026-12-14T10:15:00.000Z"
+  },
+  {
+    "id": "faq-002",
+    "question": "Quels sont les avantages de l'adhésion ?",
+    "answer": "Les membres bénéficient d'un accès prioritaire aux formations et événements, de tarifs préférentiels, d'un accompagnement professionnel et d'un réseau actif de professionnelles du secteur.",
+    "category": "Adhésion",
+    "published": true,
+    "order": 2,
+    "updatedAt": "2026-12-14T10:15:00.000Z"
+  },
+  {
+    "id": "faq-003",
+    "question": "Comment renouveler mon adhésion ?",
+    "answer": "Le renouvellement s'effectue chaque année à la date anniversaire de votre adhésion. Un message vous est adressé avec les modalités de paiement et le formulaire actualisé.",
+    "category": "Membre",
+    "published": true,
+    "order": 3,
+    "updatedAt": "2026-11-21T10:15:00.000Z"
+  },
+  {
+    "id": "faq-004",
+    "question": "Quels sont les délais de traitement d'une demande ?",
+    "answer": "Les demandes sont traitées dans un délai moyen de dix jours ouvrés. Si des pièces complémentaires sont nécessaires, la commission vous contacte par courriel ou téléphone.",
+    "category": "Adhésion",
+    "published": true,
+    "order": 4,
+    "updatedAt": "2026-12-06T10:15:00.000Z"
+  },
+  {
+    "id": "faq-005",
+    "question": "Puis-je proposer un événement ou un atelier ?",
+    "answer": "Oui. Les membres peuvent soumettre une proposition à la commission Événements. Le projet est étudié en fonction de son intérêt pour le réseau et du calendrier annuel.",
+    "category": "Événements",
+    "published": true,
+    "order": 5,
+    "updatedAt": "2026-12-08T10:15:00.000Z"
+  },
+  {
+    "id": "faq-006",
+    "question": "Comment devenir partenaire de l'association ?",
+    "answer": "Écrivez à partenariats@afshci.ci en précisant votre organisation et le type de collaboration envisagé. Un rendez-vous vous sera proposé pour définir ensemble les modalités du partenariat.",
+    "category": "Partenariat",
+    "published": true,
+    "order": 6,
+    "updatedAt": "2026-11-16T10:15:00.000Z"
+  },
+  {
+    "id": "faq-007",
+    "question": "Où puis-je trouver les documents officiels ?",
+    "answer": "Les statuts, le règlement intérieur et les rapports annuels sont disponibles dans l'espace Documents du site. Les membres disposent également d'un accès depuis leur espace personnel.",
+    "category": "Documents",
+    "published": true,
+    "order": 7,
+    "updatedAt": "2026-11-28T10:15:00.000Z"
+  },
+  {
+    "id": "faq-008",
+    "question": "Comment contacter l'association ?",
+    "answer": "Notre équipe est joignable par téléphone au +225 27 22 49 80 00 et par courriel à contact@afshci.ci, du lundi au vendredi, de 8 h 30 à 17 h 00.",
+    "category": "Contact",
+    "published": false,
+    "order": 8,
+    "updatedAt": "2026-12-19T10:15:00.000Z"
+  }
+]

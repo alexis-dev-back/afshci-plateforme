@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+  <defs>
+    <linearGradient id="hair" x1="8" y1="6" x2="74" y2="70" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F3C45A"/>
+      <stop offset=".45" stop-color="#E39A2A"/>
+      <stop offset="1" stop-color="#C56A16"/>
+    </linearGradient>
+    <linearGradient id="face" x1="28" y1="18" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6B1F8A"/>
+      <stop offset="1" stop-color="#3D0E58"/>
+    </linearGradient>
+  </defs>
+  <path d="M18 58c6-18 16-31 34-38 2 14-1 28-10 40-6 8-15 13-24 14 2-5 3-10 0-16Z" fill="url(#hair)"/>
+  <path d="M42 16c10 1 20 8 24 18 1 8-2 16-8 22-7 6-16 8-24 6 4-14 7-28 8-46Z" fill="url(#hair)" opacity=".92"/>
+  <path d="M33 22c8-1 16 3 20 10 3 7 1 16-5 21-7 6-16 7-24 3 1-12 4-23 9-34Z" fill="url(#face)"/>
+  <path d="M38 28c4 0 8 2 10 6" stroke="#F3C45A" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+</svg>

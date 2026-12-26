@@ -1,0 +1,35 @@
+[
+  {
+    "id": "ban-001",
+    "title": "Promouvoir le leadership féminin et l’excellence dans le secteur hôtelier en Côte d’Ivoire",
+    "subtitle": "Un réseau de professionnelles engagées pour un tourisme ivoirien compétitif, inclusif et innovant.",
+    "image": "/images/site/hero-woman.jpg",
+    "link": "/a-propos",
+    "position": "Accueil — hero",
+    "active": true,
+    "startDate": "2026-12-14",
+    "endDate": "2027-01-21"
+  },
+  {
+    "id": "ban-002",
+    "title": "Rejoignez l'AFSHCI",
+    "subtitle": "Un réseau, des opportunités, une communauté.",
+    "image": "/images/actualite-networking.jpg",
+    "link": "/devenir-membre",
+    "position": "Bandeau actualités",
+    "active": true,
+    "startDate": "2026-11-11",
+    "endDate": "2027-04-25"
+  },
+  {
+    "id": "ban-003",
+    "title": "Programme Mentor'Elles 2027",
+    "subtitle": "Candidatez avant la fin du mois.",
+    "image": "/images/actualite-leadership.jpg",
+    "link": "/mentor-elles",
+    "position": "Accueil — hero",
+    "active": false,
+    "startDate": "2027-01-15",
+    "endDate": "2027-03-16"
+  }
+]

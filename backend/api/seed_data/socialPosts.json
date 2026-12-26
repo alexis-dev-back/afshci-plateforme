@@ -1,0 +1,43 @@
+[
+  {
+    "id": "post-001",
+    "platform": "linkedin",
+    "content": "📣 Gala d'excellence AFSHCI 2026. Une soirée pour honorer les femmes qui font l'hospitalité ivoirienne. Réservations ouvertes auprès du secrétariat. #AFSHCI #Hospitalité #LeadershipAuFéminin",
+    "status": "scheduled",
+    "scheduledAt": "2026-12-28T10:00:00.000Z",
+    "createdAt": "2026-12-25T10:15:00.000Z"
+  },
+  {
+    "id": "post-002",
+    "platform": "linkedin",
+    "content": "Retour en images sur l'atelier Leadership & posture professionnelle. 25 membres réunies pour une journée d'échanges, d'apprentissage et de confiance en soi. Merci à toutes les participantes ! #Formation #FemmesEnHôtellerie",
+    "status": "published",
+    "publishedAt": "2026-12-21T14:30:00.000Z",
+    "createdAt": "2026-12-20T10:15:00.000Z",
+    "likes": 84
+  },
+  {
+    "id": "post-003",
+    "platform": "facebook",
+    "content": "Vous êtes une femme passionnée par l'hôtellerie, la restauration ou le tourisme ? Rejoignez l'AFSHCI et participez à une communauté engageante et bienveillante. Dossier d'adhésion disponible sur afshci.ci.",
+    "status": "scheduled",
+    "scheduledAt": "2026-12-27T11:00:00.000Z",
+    "createdAt": "2026-12-24T10:15:00.000Z"
+  },
+  {
+    "id": "post-004",
+    "platform": "facebook",
+    "content": "Coulisses du Gala : installation de la salle, préparation des distinctions et répétition du protocole. J-26 avant la grande soirée !",
+    "status": "draft",
+    "createdAt": "2026-12-26T10:15:00.000Z"
+  },
+  {
+    "id": "post-005",
+    "platform": "linkedin",
+    "content": "L'AFSHCI et le Groupe Hôtelier Ivoire signent un partenariat pour la formation et la mobilité professionnelle des femmes du secteur. Une étape importante pour construire une industrie plus inclusive. #Partenariat #Inclusion",
+    "status": "published",
+    "publishedAt": "2026-12-16T09:00:00.000Z",
+    "createdAt": "2026-12-15T10:15:00.000Z",
+    "likes": 126
+  }
+]

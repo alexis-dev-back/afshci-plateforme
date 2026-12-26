@@ -1,0 +1,30 @@
+[
+  {
+    "id": "alb-001",
+    "name": "Événements",
+    "description": "Galas, cérémonies et temps forts de l'association.",
+    "cover": "/images/actualite-gala.jpg",
+    "createdAt": "2026-06-09T10:15:00.000Z"
+  },
+  {
+    "id": "alb-002",
+    "name": "Formations",
+    "description": "Ateliers, masterclasses et sessions de renforcement des capacités.",
+    "cover": "/images/actualite-formation.jpg",
+    "createdAt": "2026-07-19T10:15:00.000Z"
+  },
+  {
+    "id": "alb-003",
+    "name": "Institutionnel",
+    "description": "Rencontres institutionnelles et vie de l'association.",
+    "cover": "/images/actualite-institution.jpg",
+    "createdAt": "2026-08-08T10:15:00.000Z"
+  },
+  {
+    "id": "alb-004",
+    "name": "Hospitalité",
+    "description": "Portraits d'établissements et savoir-faire du secteur.",
+    "cover": "/images/actualite-hotellerie.jpg",
+    "createdAt": "2026-09-27T10:15:00.000Z"
+  }
+]

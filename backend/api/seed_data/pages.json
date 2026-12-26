@@ -1,0 +1,72 @@
+[
+  {
+    "id": "page-001",
+    "slug": "accueil",
+    "title": "Accueil",
+    "description": "Les femmes de l'hospitalité ivoirienne, ensemble pour un secteur plus inclusif et plus fort.",
+    "content": "L'Association des Femmes du Secteur Hôtelier de Côte d'Ivoire fédère les professionnelles de l'hôtellerie, de la restauration et du tourisme. Elle valorise leurs parcours, renforce leurs compétences et porte leur voix auprès des institutions et des entreprises.\n\nDepuis sa création, l'AFSHCI agit pour une meilleure représentation des femmes aux postes de responsabilité, pour la transmission des savoir-faire et pour l'attractivité des métiers de l'hospitalité.\n\nRejoignez un réseau engagé, bienveillant et tourné vers l'excellence.",
+    "image": "/images/banniere-accueil.jpg",
+    "published": true,
+    "updatedAt": "2026-12-24T10:15:00.000Z"
+  },
+  {
+    "id": "page-002",
+    "slug": "presentation",
+    "title": "Présentation de l'association",
+    "description": "Une association née de la volonté de rassembler les femmes du secteur hôtelier autour de valeurs communes.",
+    "content": "Créée par un groupe de professionnelles de l'hôtellerie, l'AFSHCI est aujourd'hui un lieu de rencontre, d'entraide et de progression pour les femmes qui font vivre l'hospitalité ivoirienne, de la réception à la direction générale.\n\nNotre association se veut un espace ouvert à toutes les générations : fondatrices, cadres confirmées, jeunes diplômées et étudiantes. Cette diversité est notre richesse et le moteur de nos actions.\n\nNous croyons en une profession qui reconnaît les talents, favorise l'égalité des chances et place l'humain au cœur de chaque expérience.",
+    "image": "/images/page-equipe.jpg",
+    "published": true,
+    "updatedAt": "2026-12-20T10:15:00.000Z"
+  },
+  {
+    "id": "page-003",
+    "slug": "gouvernance",
+    "title": "Gouvernance",
+    "description": "Le conseil d'administration et les commissions qui font vivre le projet associatif au quotidien.",
+    "content": "L'AFSHCI est dirigée par un conseil d'administration composé de membres élues lors de l'assemblée générale. Le bureau exécutif assure la mise en œuvre des orientations stratégiques et la coordination des activités.\n\nQuatre commissions permanentes structurent notre action : Événements, Formation & Carrières, Adhésions & Accueil, Communication & Partenariats. Chaque commission est pilotée par une présidente et réunit des membres bénévoles.\n\nLa gouvernance de l'association repose sur des principes de transparence, de collégialité et de redevabilité. Les rapports d'activités et comptes annuels sont présentés chaque année en assemblée générale.",
+    "image": "/images/page-gouvernance.jpg",
+    "published": true,
+    "updatedAt": "2026-12-14T10:15:00.000Z"
+  },
+  {
+    "id": "page-004",
+    "slug": "missions",
+    "title": "Nos missions",
+    "description": "Valoriser, former, connecter et représenter : quatre engagements au service des femmes de l'hospitalité.",
+    "content": "Valoriser : faire connaître les parcours et les réussites des femmes du secteur à travers des portraits, des distinctions et des prises de parole publiques.\n\nFormer : proposer des formations accessibles et exigeantes pour renforcer les compétences techniques, managériales et entrepreneuriales de nos membres.\n\nConnecter : créer des espaces de rencontre et de mentorat entre professionnelles, entreprises partenaires et écoles hôtelières.\n\nReprésenter : porter les préoccupations des femmes de l'hospitalité auprès des institutions, des organisations professionnelles et des médias.",
+    "image": "/images/actualite-leadership.jpg",
+    "published": true,
+    "updatedAt": "2026-12-11T10:15:00.000Z"
+  },
+  {
+    "id": "page-005",
+    "slug": "activites",
+    "title": "Nos activités",
+    "description": "Rencontres, formations, événements et programmes de mentorat tout au long de l'année.",
+    "content": "L'AFSHCI propose un calendrier annuel de rencontres professionnelles : petits-déjeuners networking, ateliers thématiques, masterclasses, assemblées générales et gala d'excellence.\n\nLe programme Mentor'Elles met en relation des professionnelles expérimentées et de jeunes femmes en début de carrière pour un accompagnement de neuf mois. Il est complété par des bourses d'études destinées aux étudiantes des écoles hôtelières.\n\nRetrouvez les prochaines dates dans notre agenda et inscrivez-vous directement en ligne.",
+    "image": "/images/actualite-gala.jpg",
+    "published": true,
+    "updatedAt": "2026-12-22T10:15:00.000Z"
+  },
+  {
+    "id": "page-006",
+    "slug": "partenaires",
+    "title": "Nos partenaires",
+    "description": "Institutions, entreprises et écoles qui s'engagent aux côtés de l'AFSHCI.",
+    "content": "Les partenaires de l'AFSHCI partagent notre conviction : la diversité et la qualité des talents sont des leviers essentiels pour l'avenir de l'hospitalité ivoirienne.\n\nNos partenariats prennent différentes formes : soutien financier aux programmes de bourses, mise à disposition de salles et d'établissements, formation, mentorat, visibilité et participation aux groupes de travail.\n\nVous souhaitez rejoindre nos partenaires ? Écrivez-nous à partenariats@afshci.ci pour échanger sur les modalités de collaboration.",
+    "image": "/images/actualite-partenariat.jpg",
+    "published": true,
+    "updatedAt": "2026-12-06T10:15:00.000Z"
+  },
+  {
+    "id": "page-007",
+    "slug": "contact",
+    "title": "Contact",
+    "description": "Une question, un projet, une envie de rejoindre l'association ? Écrivez-nous.",
+    "content": "Siège social : Cocody, Riviera 3, Abidjan, Côte d'Ivoire.\n\nTéléphone : +225 27 22 49 80 00.\n\nCourriel : contact@afshci.ci.\n\nHoraires d'accueil : du lundi au vendredi, de 8 h 30 à 17 h 00. Notre équipe vous répond sous deux jours ouvrés.",
+    "image": "/images/actualite-institution.jpg",
+    "published": true,
+    "updatedAt": "2026-12-16T10:15:00.000Z"
+  }
+]

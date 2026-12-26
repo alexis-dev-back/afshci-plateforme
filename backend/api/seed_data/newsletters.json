@@ -1,0 +1,74 @@
+[
+  {
+    "id": "nl-001",
+    "subject": "AFSHCI Infos #24 — Les temps forts du mois",
+    "preheader": "Gala, formation leadership et nouvelles membres : l'actualité de l'association.",
+    "content": "Chères membres,\n\nLe mois a été riche en rencontres et en projets. Retrouvez dans cette édition le calendrier du Gala d'excellence, le retour sur l'atelier leadership et les prochains rendez-vous de la commission Formation.\n\nBien chaleureusement,\nL'équipe AFSHCI",
+    "audience": "Tous les membres",
+    "channels": [
+      "email",
+      "whatsapp"
+    ],
+    "status": "sent",
+    "sentAt": "2026-12-08T09:00:00.000Z",
+    "recipients": 214,
+    "openRate": 62.4,
+    "createdAt": "2026-12-05T10:15:00.000Z"
+  },
+  {
+    "id": "nl-002",
+    "subject": "Gala d'excellence 2026 : réservez votre table",
+    "preheader": "Une soirée pour célébrer les femmes de l'hospitalité ivoirienne.",
+    "content": "Chères membres,\n\nNous avons le plaisir de vous convier au Gala d'excellence AFSHCI 2026. Une soirée de reconnaissance, de partage et de mobilisation pour les bourses d'études.\n\nInformations pratiques et réservations : contact@afshci.ci.\n\nAu plaisir de vous y retrouver.",
+    "audience": "Tous les membres",
+    "channels": [
+      "whatsapp"
+    ],
+    "status": "scheduled",
+    "scheduledAt": "2027-01-01T09:00:00.000Z",
+    "recipients": 232,
+    "createdAt": "2026-12-24T10:15:00.000Z"
+  },
+  {
+    "id": "nl-003",
+    "subject": "Programme Mentor'Elles : appel à candidatures 2027",
+    "preheader": "Devenez mentor ou mentorée de la nouvelle promotion.",
+    "content": "Chères membres,\n\nLe programme Mentor'Elles ouvre sa nouvelle promotion. Nous recherchons vingt mentors et vingt mentorées pour un accompagnement de neuf mois.\n\nLes candidatures sont ouvertes jusqu'au 30 du mois. Écrivez à formation@afshci.ci pour recevoir le dossier.",
+    "audience": "Membres actives",
+    "channels": [
+      "email"
+    ],
+    "status": "sent",
+    "sentAt": "2026-11-21T08:30:00.000Z",
+    "recipients": 198,
+    "openRate": 58.1,
+    "createdAt": "2026-11-18T10:15:00.000Z"
+  },
+  {
+    "id": "nl-004",
+    "subject": "Bienvenue aux nouvelles membres",
+    "preheader": "Un message d'accueil et les premières clés pour profiter du réseau.",
+    "content": "Bonjour et bienvenue à l'AFSHCI,\n\nNous sommes ravis de vous compter parmi nous. Vous trouverez dans ce message les informations utiles pour participer à vos premières activités et rejoindre une commission.\n\nÀ très bientôt.",
+    "audience": "Nouvelles membres",
+    "channels": [
+      "email",
+      "whatsapp"
+    ],
+    "status": "draft",
+    "recipients": 12,
+    "createdAt": "2026-12-25T10:15:00.000Z"
+  },
+  {
+    "id": "nl-005",
+    "subject": "Spécial partenaires — Perspectives 2027",
+    "preheader": "Les projets de l'association et les opportunités de collaboration.",
+    "content": "Chers partenaires,\n\nL'année 2026 s'achève avec de belles réussites collectives. Nous vous présentons nos priorités pour 2027 et les différentes façons de poursuivre notre collaboration.\n\nMerci pour votre confiance.",
+    "audience": "Partenaires",
+    "channels": [
+      "email"
+    ],
+    "status": "draft",
+    "recipients": 8,
+    "createdAt": "2026-12-22T10:15:00.000Z"
+  }
+]

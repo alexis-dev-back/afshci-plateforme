@@ -1,0 +1,82 @@
+[
+  {
+    "id": "doc-001",
+    "name": "Statuts de l'AFSHCI",
+    "category": "Documents officiels",
+    "type": "PDF",
+    "size": "1,2 Mo",
+    "published": true,
+    "createdAt": "2025-12-26",
+    "downloads": 342
+  },
+  {
+    "id": "doc-002",
+    "name": "Règlement intérieur",
+    "category": "Documents officiels",
+    "type": "PDF",
+    "size": "860 Ko",
+    "published": true,
+    "createdAt": "2026-01-20",
+    "downloads": 287
+  },
+  {
+    "id": "doc-003",
+    "name": "Guide d'adhésion 2027",
+    "category": "Adhésion",
+    "type": "PDF",
+    "size": "2,4 Mo",
+    "published": true,
+    "createdAt": "2026-11-16",
+    "downloads": 164
+  },
+  {
+    "id": "doc-004",
+    "name": "Formulaire d'adhésion 2027",
+    "category": "Adhésion",
+    "type": "DOCX",
+    "size": "145 Ko",
+    "published": true,
+    "createdAt": "2026-11-24",
+    "downloads": 203
+  },
+  {
+    "id": "doc-005",
+    "name": "Rapport d'activités 2025",
+    "category": "Rapports",
+    "type": "PDF",
+    "size": "4,8 Mo",
+    "published": true,
+    "createdAt": "2026-06-29",
+    "downloads": 98
+  },
+  {
+    "id": "doc-006",
+    "name": "Plan de formation 2027",
+    "category": "Formation",
+    "type": "XLSX",
+    "size": "96 Ko",
+    "published": true,
+    "createdAt": "2026-12-11",
+    "downloads": 57
+  },
+  {
+    "id": "doc-007",
+    "name": "Kit partenaires 2027",
+    "category": "Partenariats",
+    "type": "PDF",
+    "size": "3,1 Mo",
+    "published": false,
+    "createdAt": "2026-12-22",
+    "downloads": 0
+  },
+  {
+    "id": "doc-008",
+    "name": "Charte des membres",
+    "category": "Documents officiels",
+    "type": "PDF",
+    "size": "620 Ko",
+    "published": true,
+    "createdAt": "2026-08-28",
+    "downloads": 121
+  }
+]

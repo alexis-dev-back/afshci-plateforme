@@ -1,0 +1,38 @@
+[
+  {
+    "id": "com-001",
+    "name": "Événements",
+    "description": "Conçoit et coordonne les temps forts de l'association : gala, forums, rencontres networking.",
+    "president": "Aïcha Bamba",
+    "membersCount": 8,
+    "status": "active",
+    "color": "brand"
+  },
+  {
+    "id": "com-002",
+    "name": "Formation & Carrières",
+    "description": "Élabore le plan de formation, le programme de mentorat et les actions d'accompagnement professionnel.",
+    "president": "Mariam Ouattara",
+    "membersCount": 6,
+    "status": "active",
+    "color": "gold"
+  },
+  {
+    "id": "com-003",
+    "name": "Adhésions & Accueil",
+    "description": "Traite les demandes d'adhésion, accueille les nouvelles membres et suit la vie du registre.",
+    "president": "Fatou Diarra",
+    "membersCount": 5,
+    "status": "active",
+    "color": "emerald"
+  },
+  {
+    "id": "com-004",
+    "name": "Communication & Partenariats",
+    "description": "Développe la visibilité de l'association, les relations partenaires et la communication éditoriale.",
+    "president": "Clarisse N'Guessan",
+    "membersCount": 7,
+    "status": "active",
+    "color": "sky"
+  }
+]

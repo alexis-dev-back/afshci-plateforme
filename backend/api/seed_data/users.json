@@ -1,0 +1,75 @@
+[
+  {
+    "id": "usr-001",
+    "firstName": "Admin",
+    "lastName": "AFSHCI",
+    "email": "admin@afshci.ci",
+    "phone": "+225 07 07 45 12 89",
+    "roleId": "admin",
+    "status": "active",
+    "lastLogin": "2026-12-26T08:42:00.000Z",
+    "createdAt": "2018-03-12",
+    "jobTitle": "Administrateur",
+    "avatar": "/images/avatar-admin.jpg"
+  },
+  {
+    "id": "usr-002",
+    "firstName": "Jean-Marc",
+    "lastName": "Adou",
+    "email": "administration@afshci.ci",
+    "phone": "+225 05 05 23 67 11",
+    "roleId": "admin",
+    "status": "active",
+    "lastLogin": "2026-12-25T17:20:00.000Z",
+    "createdAt": "2019-01-15",
+    "jobTitle": "Responsable administratif"
+  },
+  {
+    "id": "usr-003",
+    "firstName": "Clarisse",
+    "lastName": "N'Guessan",
+    "email": "communication@afshci.ci",
+    "phone": "+225 01 01 78 45 32",
+    "roleId": "communication",
+    "status": "active",
+    "lastLogin": "2026-12-26T09:05:00.000Z",
+    "createdAt": "2020-02-20",
+    "jobTitle": "Responsable communication"
+  },
+  {
+    "id": "usr-004",
+    "firstName": "Fatou",
+    "lastName": "Diarra",
+    "email": "membres@afshci.ci",
+    "phone": "+225 07 08 55 90 14",
+    "roleId": "members",
+    "status": "active",
+    "lastLogin": "2026-12-24T11:45:00.000Z",
+    "createdAt": "2020-05-11",
+    "jobTitle": "Responsable des membres"
+  },
+  {
+    "id": "usr-005",
+    "firstName": "Yves",
+    "lastName": "Koffi",
+    "email": "evenements@afshci.ci",
+    "phone": "+225 05 06 32 18 77",
+    "roleId": "events",
+    "status": "active",
+    "lastLogin": "2026-12-23T15:10:00.000Z",
+    "createdAt": "2021-09-08",
+    "jobTitle": "Responsable événementiel"
+  },
+  {
+    "id": "usr-006",
+    "firstName": "Mariam",
+    "lastName": "Touré",
+    "email": "m.toure@afshci.ci",
+    "phone": "+225 01 07 12 44 09",
+    "roleId": "communication",
+    "status": "inactive",
+    "lastLogin": "2026-09-23T10:00:00.000Z",
+    "createdAt": "2021-04-19",
+    "jobTitle": "Chargée de publication"
+  }
+]

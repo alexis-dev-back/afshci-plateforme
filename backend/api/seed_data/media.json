@@ -1,0 +1,124 @@
+[
+  {
+    "id": "med-001",
+    "name": "Gala d'excellence — salle",
+    "type": "image",
+    "url": "/images/evenement-gala.jpg",
+    "albumId": "alb-001",
+    "description": "Salle du gala avant l'ouverture des portes.",
+    "size": "1,8 Mo",
+    "createdAt": "2026-12-24T10:15:00.000Z"
+  },
+  {
+    "id": "med-002",
+    "name": "Atelier leadership",
+    "type": "image",
+    "url": "/images/actualite-formation.jpg",
+    "albumId": "alb-002",
+    "description": "Session de travail avec les membres de la commission Formation.",
+    "size": "2,1 Mo",
+    "createdAt": "2026-12-20T10:15:00.000Z"
+  },
+  {
+    "id": "med-003",
+    "name": "Réception de l'hôtel",
+    "type": "image",
+    "url": "/images/media-lobby.jpg",
+    "albumId": "alb-004",
+    "description": "Espace d'accueil partenaire à Abidjan.",
+    "size": "1,4 Mo",
+    "createdAt": "2026-12-17T10:15:00.000Z"
+  },
+  {
+    "id": "med-004",
+    "name": "Table gastronomique",
+    "type": "image",
+    "url": "/images/media-restaurant.jpg",
+    "albumId": "alb-004",
+    "description": "Art de la table et service à la française.",
+    "size": "1,2 Mo",
+    "createdAt": "2026-12-14T10:15:00.000Z"
+  },
+  {
+    "id": "med-005",
+    "name": "Remise des bourses — temps fort",
+    "type": "video",
+    "url": "https://videos.afshci.demo/bourses-2026.mp4",
+    "poster": "/images/evenement-gala.jpg",
+    "albumId": "alb-001",
+    "description": "Séquence vidéo de la cérémonie de remise des bourses 2026 (démo).",
+    "size": "24,3 Mo",
+    "createdAt": "2026-12-08T10:15:00.000Z"
+  },
+  {
+    "id": "med-006",
+    "name": "Assemblée générale",
+    "type": "image",
+    "url": "/images/evenement-conference.jpg",
+    "albumId": "alb-003",
+    "description": "Vue de la salle lors de l'assemblée générale.",
+    "size": "1,9 Mo",
+    "createdAt": "2026-11-26T10:15:00.000Z"
+  },
+  {
+    "id": "med-007",
+    "name": "Interview de la présidente",
+    "type": "video",
+    "url": "https://videos.afshci.demo/interview-presidente.mp4",
+    "poster": "/images/actualite-leadership.jpg",
+    "albumId": "alb-003",
+    "description": "Entretien de la présidente sur les priorités de l'association (démo).",
+    "size": "18,7 Mo",
+    "createdAt": "2026-11-20T10:15:00.000Z"
+  },
+  {
+    "id": "med-008",
+    "name": "Équipe en réunion",
+    "type": "image",
+    "url": "/images/page-equipe.jpg",
+    "albumId": "alb-003",
+    "description": "Travail de la commission Communication.",
+    "size": "1,7 Mo",
+    "createdAt": "2026-11-14T10:15:00.000Z"
+  },
+  {
+    "id": "med-009",
+    "name": "Salle de conférence",
+    "type": "image",
+    "url": "/images/media-salle.jpg",
+    "albumId": "alb-001",
+    "description": "Configuration de la salle pour le gala annuel.",
+    "size": "2,4 Mo",
+    "createdAt": "2026-11-06T10:15:00.000Z"
+  },
+  {
+    "id": "med-010",
+    "name": "Hôtel et piscine",
+    "type": "image",
+    "url": "/images/actualite-hotellerie.jpg",
+    "albumId": "alb-004",
+    "description": "Extérieur d'un établissement partenaire.",
+    "size": "2,0 Mo",
+    "createdAt": "2026-10-22T10:15:00.000Z"
+  },
+  {
+    "id": "med-011",
+    "name": "Rencontre networking",
+    "type": "image",
+    "url": "/images/actualite-networking.jpg",
+    "albumId": "alb-001",
+    "description": "Petit-déjeuner des membres à Abidjan.",
+    "size": "1,5 Mo",
+    "createdAt": "2026-10-15T10:15:00.000Z"
+  },
+  {
+    "id": "med-012",
+    "name": "Bâtiment institutionnel",
+    "type": "image",
+    "url": "/images/actualite-institution.jpg",
+    "albumId": "alb-003",
+    "description": "Locaux de l'association à Cocody.",
+    "size": "1,1 Mo",
+    "createdAt": "2026-09-27T10:15:00.000Z"
+  }
+]

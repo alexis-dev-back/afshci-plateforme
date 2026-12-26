@@ -1,0 +1,197 @@
+[
+  {
+    "id": "act-000",
+    "user": "Marie K.",
+    "action": "Nouvelle demande d'adhésion",
+    "module": "Adhésions",
+    "date": "2026-12-26T14:52:08.289Z",
+    "result": "success"
+  },
+  {
+    "id": "act-000b",
+    "user": "Clarisse N'Guessan",
+    "action": "Actualité publiée",
+    "module": "Contenus",
+    "date": "2026-12-26T14:04:08.289Z",
+    "result": "success",
+    "details": "« L'AFSHCI au cœur de l'innovation touristique »"
+  },
+  {
+    "id": "act-000c",
+    "user": "Yves Koffi",
+    "action": "Événement mis à jour",
+    "module": "Événements",
+    "date": "2026-12-26T12:04:08.289Z",
+    "result": "success",
+    "details": "Forum de l'Innovation"
+  },
+  {
+    "id": "act-000d",
+    "user": "Fatou Diarra",
+    "action": "Nouveau membre ajouté",
+    "module": "Membres",
+    "date": "2026-12-26T10:04:08.289Z",
+    "result": "success",
+    "details": "Hôtel Résidence Eden"
+  },
+  {
+    "id": "act-001",
+    "user": "Awa Kouassi",
+    "action": "Connexion à l'interface d'administration",
+    "module": "Connexion",
+    "date": "2026-12-26T08:42:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-002",
+    "user": "Clarisse N'Guessan",
+    "action": "Publication de l'actualité « Gala d'excellence 2026 »",
+    "module": "Contenus",
+    "date": "2026-12-24T09:36:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-003",
+    "user": "Fatou Diarra",
+    "action": "Traitement de la demande d'adhésion de Sonia Bamba",
+    "module": "Adhésions",
+    "date": "2026-12-24T15:04:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-004",
+    "user": "Yves Koffi",
+    "action": "Création de l'événement « Gala d'excellence AFSHCI 2026 »",
+    "module": "Événements",
+    "date": "2026-12-24T11:12:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-005",
+    "user": "Awa Kouassi",
+    "action": "Modification de la page « Gouvernance »",
+    "module": "Contenus",
+    "date": "2026-12-23T16:25:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-006",
+    "user": "Clarisse N'Guessan",
+    "action": "Programmation d'une publication LinkedIn",
+    "module": "Communication",
+    "date": "2026-12-23T14:08:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-007",
+    "user": "Jean-Marc Adou",
+    "action": "Ajout du partenaire « Banque de l'Union Côtière »",
+    "module": "Partenaires",
+    "date": "2026-12-22T10:45:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-008",
+    "user": "Fatou Diarra",
+    "action": "Ajout de la membre Akissi N'Dri",
+    "module": "Membres",
+    "date": "2026-12-21T09:15:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-009",
+    "user": "Clarisse N'Guessan",
+    "action": "Import de 6 médias dans l'album Événements",
+    "module": "Médias",
+    "date": "2026-12-21T17:32:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-010",
+    "user": "Yves Koffi",
+    "action": "Échec de publication — image de couverture trop volumineuse",
+    "module": "Médias",
+    "date": "2026-12-20T12:05:00.000Z",
+    "result": "failure"
+  },
+  {
+    "id": "act-011",
+    "user": "Awa Kouassi",
+    "action": "Modification des paramètres SEO du site",
+    "module": "Paramètres",
+    "date": "2026-12-19T11:20:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-012",
+    "user": "Clarisse N'Guessan",
+    "action": "Envoi de la newsletter « AFSHCI Infos #24 »",
+    "module": "Communication",
+    "date": "2026-12-08T09:02:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-013",
+    "user": "Fatou Diarra",
+    "action": "Rejet de la demande d'adhésion d'Estelle Boni",
+    "module": "Adhésions",
+    "date": "2026-12-08T10:24:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-014",
+    "user": "Mariam Touré",
+    "action": "Tentative de connexion échouée — compte désactivé",
+    "module": "Connexion",
+    "date": "2026-12-07T08:15:00.000Z",
+    "result": "failure"
+  },
+  {
+    "id": "act-015",
+    "user": "Yves Koffi",
+    "action": "Mise à jour du statut de l'événement Forum métiers",
+    "module": "Événements",
+    "date": "2026-12-06T18:40:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-016",
+    "user": "Jean-Marc Adou",
+    "action": "Export de la liste des membres",
+    "module": "Membres",
+    "date": "2026-12-04T10:05:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-017",
+    "user": "Awa Kouassi",
+    "action": "Mise à jour des permissions du rôle Responsable communication",
+    "module": "Paramètres",
+    "date": "2026-12-01T15:50:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-018",
+    "user": "Clarisse N'Guessan",
+    "action": "Création du brouillon « Nos membres à l'honneur »",
+    "module": "Contenus",
+    "date": "2026-12-23T11:02:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-019",
+    "user": "Fatou Diarra",
+    "action": "Demande d'informations complémentaires à Grâce N'Dri",
+    "module": "Adhésions",
+    "date": "2026-12-18T09:40:00.000Z",
+    "result": "success"
+  },
+  {
+    "id": "act-020",
+    "user": "Yves Koffi",
+    "action": "Annulation de la Journée portes ouvertes",
+    "module": "Événements",
+    "date": "2026-12-17T16:12:00.000Z",
+    "result": "success"
+  }
+]

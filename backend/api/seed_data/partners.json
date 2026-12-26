@@ -1,0 +1,134 @@
+[
+  {
+    "id": "part-001",
+    "name": "Ministère du Tourisme et des Loisirs",
+    "description": "Partenaire institutionnel de l'association pour la promotion des métiers du tourisme et de l'hospitalité.",
+    "email": "contact@tourisme.gouv.ci",
+    "phone": "+225 27 20 25 10 00",
+    "website": "https://tourisme.gouv.ci",
+    "category": "Institution",
+    "active": true,
+    "createdAt": "2025-11-21T10:15:00.000Z"
+  },
+  {
+    "id": "part-002",
+    "name": "Groupe Hôtelier Ivoire",
+    "description": "Groupe hôtelier national engagé aux côtés de l'AFSHCI pour la formation et l'évolution professionnelle des femmes.",
+    "email": "partenariats@ghi.ci",
+    "phone": "+225 27 22 49 80 10",
+    "website": "https://ghi.ci",
+    "category": "Hospitalité",
+    "active": true,
+    "createdAt": "2026-02-09T10:15:00.000Z"
+  },
+  {
+    "id": "part-003",
+    "name": "École Hôtelière de Cocody",
+    "description": "Établissement de formation partenaire, impliqué dans le programme Mentor'Elles et les bourses d'études.",
+    "email": "direction@ehc.ci",
+    "phone": "+225 27 22 44 55 66",
+    "website": "https://ehc.ci",
+    "category": "Formation",
+    "active": true,
+    "createdAt": "2026-03-01T10:15:00.000Z"
+  },
+  {
+    "id": "part-004",
+    "name": "Fondation Akwaba",
+    "description": "Fonds de dotation qui soutient les programmes d'insertion et de mentorat des jeunes femmes.",
+    "email": "contact@fondation-akwaba.ci",
+    "phone": "+225 27 20 30 40 50",
+    "website": "https://fondation-akwaba.ci",
+    "category": "Mécénat",
+    "active": true,
+    "createdAt": "2026-04-10T10:15:00.000Z"
+  },
+  {
+    "id": "part-005",
+    "name": "Lagune Bleue Hôtel",
+    "description": "Établissement hôte des rencontres professionnelles et partenaire des petits-déjeuners networking.",
+    "email": "events@lagunebleue.ci",
+    "phone": "+225 27 21 76 54 32",
+    "website": "https://lagunebleue.ci",
+    "category": "Hospitalité",
+    "active": true,
+    "createdAt": "2026-05-30T10:15:00.000Z"
+  },
+  {
+    "id": "part-006",
+    "name": "Ivoire Événements",
+    "description": "Agence événementielle accompagnant l'association dans l'organisation de ses temps forts.",
+    "email": "bonjour@ivoire-evenements.ci",
+    "phone": "+225 27 22 33 44 55",
+    "website": "https://ivoire-evenements.ci",
+    "category": "Événementiel",
+    "active": true,
+    "createdAt": "2026-06-29T10:15:00.000Z"
+  },
+  {
+    "id": "part-007",
+    "name": "Banque de l'Union Côtière",
+    "description": "Partenaire financier des programmes de bourses et d'accompagnement à l'entrepreneuriat des membres.",
+    "email": "fondation@buc.ci",
+    "phone": "+225 27 20 31 41 51",
+    "website": "https://buc.ci",
+    "category": "Finance",
+    "active": true,
+    "createdAt": "2026-08-28T10:15:00.000Z"
+  },
+  {
+    "id": "part-008",
+    "name": "Delmas Conseil",
+    "description": "Cabinet de conseil en stratégie touristique, partenaire des travaux de prospective de l'association.",
+    "email": "contact@delmas-conseil.ci",
+    "phone": "+225 27 22 10 20 30",
+    "website": "https://delmas-conseil.ci",
+    "category": "Conseil",
+    "active": false,
+    "createdAt": "2026-09-27T10:15:00.000Z"
+  },
+  {
+    "id": "part-009",
+    "name": "Office Ivoirien du Tourisme",
+    "description": "Partenaire public mobilisé sur la promotion de la destination et la valorisation des métiers de l'accueil.",
+    "email": "partenariats@tourisme.ci",
+    "phone": "+225 27 20 25 12 00",
+    "website": "https://tourisme.ci",
+    "category": "Institution",
+    "active": true,
+    "createdAt": "2026-10-12T10:15:00.000Z"
+  },
+  {
+    "id": "part-010",
+    "name": "Hôtel Palace Yamoussoukro",
+    "description": "Établissement hôte du Forum de l'Innovation et partenaire des rencontres professionnelles du centre du pays.",
+    "email": "direction@hotelpalace.ci",
+    "phone": "+225 27 30 64 20 20",
+    "website": "https://hotelpalace.ci",
+    "category": "Hospitalité",
+    "active": true,
+    "createdAt": "2026-10-25T10:15:00.000Z"
+  },
+  {
+    "id": "part-011",
+    "name": "Média Hospitality Africa",
+    "description": "Média spécialisé dans l'hospitalité africaine, partenaire de la visibilité des actions et des portraits de l'AFSHCI.",
+    "email": "redaction@hospitalityafrica.ci",
+    "phone": "+225 27 22 18 40 10",
+    "website": "https://hospitalityafrica.ci",
+    "category": "Média",
+    "active": true,
+    "createdAt": "2026-11-08T10:15:00.000Z"
+  },
+  {
+    "id": "part-012",
+    "name": "Institut Supérieur de Tourisme",
+    "description": "Établissement de formation partenaire des bourses et du programme de mentorat destiné aux étudiantes.",
+    "email": "contact@ist-tourisme.ci",
+    "phone": "+225 27 22 36 72 18",
+    "website": "https://ist-tourisme.ci",
+    "category": "Formation",
+    "active": false,
+    "createdAt": "2026-11-20T10:15:00.000Z"
+  }
+]

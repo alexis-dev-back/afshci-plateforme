@@ -1,0 +1,318 @@
+[
+  {
+    "id": "super-admin",
+    "name": "Super administrateur",
+    "description": "Accès complet à toutes les fonctionnalités, à la gestion des accès et à la configuration du site.",
+    "permissions": {
+      "content": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": true,
+        "publish": true,
+        "approve": true
+      },
+      "events": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": true,
+        "publish": true,
+        "approve": true
+      },
+      "members": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": true,
+        "publish": true,
+        "approve": true
+      },
+      "applications": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": true,
+        "publish": true,
+        "approve": true
+      },
+      "partners": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": true,
+        "publish": true,
+        "approve": true
+      },
+      "communication": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": true,
+        "publish": true,
+        "approve": true
+      },
+      "settings": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": true,
+        "publish": true,
+        "approve": true
+      }
+    },
+    "locked": true
+  },
+  {
+    "id": "admin",
+    "name": "Administrateur",
+    "description": "Gère les contenus et l'ensemble de l'association, sans modification des rôles système.",
+    "permissions": {
+      "content": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": false,
+        "publish": true,
+        "approve": true
+      },
+      "events": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": false,
+        "publish": true,
+        "approve": true
+      },
+      "members": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": false,
+        "publish": true,
+        "approve": true
+      },
+      "applications": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": false,
+        "publish": true,
+        "approve": true
+      },
+      "partners": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": false,
+        "publish": true,
+        "approve": true
+      },
+      "communication": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": false,
+        "publish": true,
+        "approve": true
+      },
+      "settings": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": false,
+        "publish": true,
+        "approve": true
+      }
+    }
+  },
+  {
+    "id": "communication",
+    "name": "Responsable communication",
+    "description": "Pilote les actualités, les newsletters, les réseaux sociaux et la visibilité du site.",
+    "permissions": {
+      "content": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": true,
+        "publish": true,
+        "approve": false
+      },
+      "events": {
+        "view": true,
+        "create": false,
+        "edit": false,
+        "delete": false,
+        "publish": true,
+        "approve": false
+      },
+      "members": {
+        "view": true,
+        "create": false,
+        "edit": false,
+        "delete": false,
+        "publish": false,
+        "approve": false
+      },
+      "applications": {
+        "view": true,
+        "create": false,
+        "edit": false,
+        "delete": false,
+        "publish": false,
+        "approve": false
+      },
+      "partners": {
+        "view": false,
+        "create": false,
+        "edit": false,
+        "delete": false,
+        "publish": false,
+        "approve": false
+      },
+      "communication": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": true,
+        "publish": true,
+        "approve": false
+      },
+      "settings": {
+        "view": false,
+        "create": false,
+        "edit": false,
+        "delete": false,
+        "publish": false,
+        "approve": false
+      }
+    }
+  },
+  {
+    "id": "members",
+    "name": "Responsable des membres",
+    "description": "Assure le suivi des adhérents et le traitement des demandes d'adhésion.",
+    "permissions": {
+      "content": {
+        "view": true,
+        "create": false,
+        "edit": false,
+        "delete": false,
+        "publish": false,
+        "approve": false
+      },
+      "events": {
+        "view": true,
+        "create": false,
+        "edit": false,
+        "delete": false,
+        "publish": false,
+        "approve": false
+      },
+      "members": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": false,
+        "publish": false,
+        "approve": true
+      },
+      "applications": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": false,
+        "publish": false,
+        "approve": true
+      },
+      "partners": {
+        "view": false,
+        "create": false,
+        "edit": false,
+        "delete": false,
+        "publish": false,
+        "approve": false
+      },
+      "communication": {
+        "view": true,
+        "create": false,
+        "edit": false,
+        "delete": false,
+        "publish": false,
+        "approve": false
+      },
+      "settings": {
+        "view": false,
+        "create": false,
+        "edit": false,
+        "delete": false,
+        "publish": false,
+        "approve": false
+      }
+    }
+  },
+  {
+    "id": "events",
+    "name": "Responsable des événements",
+    "description": "Crée et organise les événements, suit les inscriptions et coordonne les supports.",
+    "permissions": {
+      "content": {
+        "view": true,
+        "create": false,
+        "edit": false,
+        "delete": false,
+        "publish": false,
+        "approve": false
+      },
+      "events": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": true,
+        "publish": true,
+        "approve": true
+      },
+      "members": {
+        "view": true,
+        "create": false,
+        "edit": false,
+        "delete": false,
+        "publish": false,
+        "approve": false
+      },
+      "applications": {
+        "view": false,
+        "create": false,
+        "edit": false,
+        "delete": false,
+        "publish": false,
+        "approve": false
+      },
+      "partners": {
+        "view": true,
+        "create": false,
+        "edit": false,
+        "delete": false,
+        "publish": false,
+        "approve": false
+      },
+      "communication": {
+        "view": true,
+        "create": true,
+        "edit": true,
+        "delete": false,
+        "publish": false,
+        "approve": false
+      },
+      "settings": {
+        "view": false,
+        "create": false,
+        "edit": false,
+        "delete": false,
+        "publish": false,
+        "approve": false
+      }
+    }
+  }
+]
