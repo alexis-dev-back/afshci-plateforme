@@ -15,6 +15,8 @@ const MediaPage = lazy(() => import("@/pages/Media").then((m) => ({ default: m.M
 const DocumentsPage = lazy(() => import("@/pages/Documents").then((m) => ({ default: m.DocumentsPage })));
 const FaqPage = lazy(() => import("@/pages/Faq").then((m) => ({ default: m.FaqPage })));
 const MembersPage = lazy(() => import("@/pages/Members").then((m) => ({ default: m.MembersPage })));
+const CotisationsPage = lazy(() => import("@/pages/Cotisations").then((m) => ({ default: m.CotisationsPage })));
+const EventRegistrationsPage = lazy(() => import("@/pages/EventRegistrations").then((m) => ({ default: m.EventRegistrationsPage })));
 const ApplicationsPage = lazy(() => import("@/pages/Applications").then((m) => ({ default: m.ApplicationsPage })));
 const PartnersPage = lazy(() => import("@/pages/Partners").then((m) => ({ default: m.PartnersPage })));
 const CommissionsPage = lazy(() => import("@/pages/Commissions").then((m) => ({ default: m.CommissionsPage })));
@@ -87,10 +89,12 @@ export function App() {
             <Route path="pages" element={<PagesContentPage />} />
             <Route path="actualites" element={<NewsPage />} />
             <Route path="evenements" element={<EventsPage />} />
+            <Route path="inscriptions-evenements" element={<EventRegistrationsPage />} />
             <Route path="galerie" element={<MediaPage />} />
             <Route path="documents" element={<DocumentsPage />} />
             <Route path="faq" element={<FaqPage />} />
             <Route path="membres" element={<MembersPage />} />
+            <Route path="cotisations" element={<CotisationsPage />} />
             <Route path="adhesions" element={<ApplicationsPage />} />
             <Route path="partenaires" element={<PartnersPage />} />
             <Route path="commissions" element={<CommissionsPage />} />

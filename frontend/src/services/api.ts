@@ -5,11 +5,14 @@ import type {
   Banner,
   BaseEntity,
   Commission,
+  CotisationPayment,
   DocumentItem,
   EventItem,
+  EventRegistration,
   FaqItem,
   MediaItem,
   Member,
+  MemberCotisation,
   NewsArticle,
   Newsletter,
   Partner,
@@ -51,6 +54,13 @@ export function readCsrfCookie(): string | null {
 }
 
 let csrfRequest: Promise<void> | null = null;
+let csrfTokenInMemory: string | null = null;
+
+function rememberCsrfToken(token: unknown): void {
+  if (typeof token === "string" && token) {
+    csrfTokenInMemory = token;
+  }
+}
 
 async function fetchCsrfCookie(): Promise<void> {
   if (!csrfRequest) {
@@ -60,7 +70,15 @@ async function fetchCsrfCookie(): Promise<void> {
       cache: "no-store",
       headers: { Accept: "application/json" },
     })
-      .then(() => undefined)
+      .then(async (response) => {
+        if (!response.ok) return;
+        try {
+          const payload = await response.json() as { csrfToken?: string };
+          rememberCsrfToken(payload.csrfToken);
+        } catch {
+          // Le cookie reste disponible comme solution de repli.
+        }
+      })
       .catch(() => undefined)
       .finally(() => {
         csrfRequest = null;
@@ -70,10 +88,10 @@ async function fetchCsrfCookie(): Promise<void> {
 }
 
 async function ensureCsrfToken(): Promise<string> {
-  let token = readCsrfCookie();
+  let token = csrfTokenInMemory || readCsrfCookie();
   if (!token) {
     await fetchCsrfCookie();
-    token = readCsrfCookie();
+    token = csrfTokenInMemory || readCsrfCookie();
   }
   return token ?? "";
 }
@@ -163,13 +181,19 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     throw new ApiError(message, response.status, data);
   }
 
+  if (data && typeof data === "object" && "csrfToken" in data) {
+    rememberCsrfToken((data as { csrfToken?: unknown }).csrfToken);
+  }
+
   return data as T;
 }
 
 export interface BootstrapPayload {
   members: Member[];
+  cotisations: MemberCotisation[];
   news: NewsArticle[];
   events: EventItem[];
+  eventRegistrations: EventRegistration[];
   applications: Application[];
   partners: Partner[];
   media: MediaItem[];
@@ -207,9 +231,26 @@ export interface SubscriptionInput {
   source?: string;
 }
 
+export interface EventRegistrationInput {
+  eventId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  consent: boolean;
+}
+
+export interface CotisationPaymentInput {
+  amount: number;
+  paidAt: string;
+  method: CotisationPayment["method"];
+  reference?: string;
+  note?: string;
+}
+
 export const api = {
   csrf() {
-    return request<{ status: string }>("/auth/csrf/");
+    return request<{ status: string; csrfToken: string }>("/auth/csrf/");
   },
   login(email: string, password: string) {
     return request<{ user: SessionUser }>("/auth/login/", {
@@ -243,6 +284,18 @@ export const api = {
   },
   createSubscription(input: SubscriptionInput) {
     return request<{ id: string }>("/newsletter-subscriptions/", {
+      method: "POST",
+      body: input,
+    });
+  },
+  createEventRegistration(input: EventRegistrationInput) {
+    return request<Pick<EventRegistration, "id" | "eventId" | "eventTitle" | "status" | "createdAt">>(
+      "/event-registrations/",
+      { method: "POST", body: input },
+    );
+  },
+  addCotisationPayment(id: string, input: CotisationPaymentInput) {
+    return request<MemberCotisation>(`/cotisations/${encodeURIComponent(id)}/payments/`, {
       method: "POST",
       body: input,
     });

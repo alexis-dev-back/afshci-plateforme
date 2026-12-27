@@ -8,10 +8,13 @@ calculées ici.
 
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.sessions.models import Session
+from django.db import IntegrityError, transaction
+from django.db.models import F, Sum
+from django.shortcuts import get_object_or_404
 from django.middleware.csrf import get_token
 from django.utils import timezone
 from rest_framework import status, viewsets
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.exceptions import PermissionDenied, ValidationError as DRFValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -26,11 +29,14 @@ from .models import (
     Application,
     Banner,
     Commission,
+    CotisationPayment,
     DocumentItem,
     EventItem,
+    EventRegistration,
     FaqItem,
     MediaItem,
     Member,
+    MemberCotisation,
     NewsArticle,
     Newsletter,
     NewsletterSubscriber,
@@ -144,9 +150,9 @@ class LoginView(APIView):
         user.save(update_fields=["lastLogin", "last_login", "is_active"])
         # Ouvre une session serveur (cookie HttpOnly) et fait tourner le jeton CSRF.
         login(request, user)
-        get_token(request)
+        csrf_token = get_token(request)
         record_activity(user, "Connexion à l'interface d'administration", "Connexion")
-        return Response({"user": session_payload(user)})
+        return Response({"user": session_payload(user), "csrfToken": csrf_token})
 
 
 class MeView(APIView):
@@ -159,8 +165,8 @@ class MeView(APIView):
         if not user or not user.is_authenticated or not user.is_active:
             return Response({"detail": "Session expirée ou inexistante."}, status=status.HTTP_401_UNAUTHORIZED)
         # Renouvelle le cookie CSRF pour les prochaines requêtes authentifiées.
-        get_token(request)
-        return Response({"user": session_payload(user)})
+        csrf_token = get_token(request)
+        return Response({"user": session_payload(user), "csrfToken": csrf_token})
 
 
 class LogoutView(APIView):
@@ -221,6 +227,8 @@ def _public_payload():
     return {
         "news": s.NewsArticleSerializer(NewsArticle.objects.filter(status="published"), many=True).data,
         "events": s.EventItemSerializer(EventItem.objects.all(), many=True).data,
+        "eventRegistrations": [],
+        "cotisations": [],
         "members": s.MemberSerializer(members, many=True).data,
         "partners": s.PartnerSerializer(Partner.objects.filter(active=True), many=True).data,
         "pages": s.SitePageSerializer(SitePage.objects.filter(published=True), many=True).data,
@@ -250,6 +258,8 @@ def _admin_payload(user):
     data = {
         "news": [],
         "events": [],
+        "eventRegistrations": [],
+        "cotisations": [],
         "members": [],
         "partners": [],
         "pages": [],
@@ -276,8 +286,12 @@ def _admin_payload(user):
         data["albums"] = s.AlbumSerializer(Album.objects.all(), many=True).data
     if can("events"):
         data["events"] = s.EventItemSerializer(EventItem.objects.all(), many=True).data
+        registrations = EventRegistration.objects.select_related("event", "member", "registeredBy")
+        data["eventRegistrations"] = s.EventRegistrationSerializer(registrations, many=True).data
     if can("members"):
         data["members"] = s.MemberSerializer(Member.objects.all(), many=True).data
+        cotisations = MemberCotisation.objects.select_related("member").prefetch_related("payments__recordedBy")
+        data["cotisations"] = s.MemberCotisationSerializer(cotisations, many=True).data
     if can("applications"):
         data["applications"] = s.ApplicationSerializer(Application.objects.all(), many=True).data
     if can("partners"):
@@ -414,6 +428,75 @@ class MemberViewSet(BaseCollectionViewSet):
     activity_update = "Modification d'un membre"
     activity_delete = "Suppression d'un membre"
 
+    def destroy(self, request, *args, **kwargs):
+        member = self.get_object()
+        if MemberCotisation.objects.filter(member=member).exists():
+            return Response(
+                {"detail": "Ce membre possède un historique de cotisations et ne peut pas être supprimé."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        return super().destroy(request, *args, **kwargs)
+
+
+class CotisationViewSet(BaseCollectionViewSet):
+    module = "members"
+    serializer_class = s.MemberCotisationSerializer
+    activity_module = "Membres"
+    activity_create = "Création d'une cotisation annuelle"
+    activity_update = "Modification d'une cotisation annuelle"
+    activity_delete = "Suppression d'une cotisation annuelle"
+
+    def get_queryset(self):
+        return (
+            MemberCotisation.objects.select_related("member")
+            .prefetch_related("payments__recordedBy")
+            .all()
+        )
+
+    def required_permission(self, request):
+        if getattr(self, "action", None) == "payments":
+            return "create"
+        return required_action_for(request, self)
+
+    def destroy(self, request, *args, **kwargs):
+        cotisation = self.get_object()
+        if cotisation.payments.exists():
+            return Response(
+                {"detail": "Cette cotisation possède des règlements et ne peut pas être supprimée."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        return super().destroy(request, *args, **kwargs)
+
+    @action(detail=True, methods=["post"], url_path="payments")
+    def payments(self, request, pk=None):
+        enforce_csrf(request)
+        selected = self.get_object()
+        try:
+            with transaction.atomic():
+                cotisation = get_object_or_404(
+                    MemberCotisation.objects.select_for_update(),
+                    pk=selected.pk,
+                )
+                if cotisation.waived:
+                    raise DRFValidationError({"detail": "Une cotisation exonérée ne peut pas recevoir de règlement."})
+                serializer = s.CotisationPaymentSerializer(data=request_data(request))
+                serializer.is_valid(raise_exception=True)
+                paid = cotisation.payments.aggregate(total=Sum("amount"))["total"] or 0
+                if serializer.validated_data["amount"] > cotisation.amountDue - paid:
+                    raise DRFValidationError({"amount": "Le règlement dépasse le solde de la cotisation."})
+                serializer.save(cotisation=cotisation, recordedBy=request.user)
+                record_activity(
+                    request.user,
+                    "Enregistrement d'un règlement de cotisation",
+                    "Membres",
+                    details=f"Cotisation {cotisation.year} — {cotisation.member}",
+                )
+        except IntegrityError as exc:
+            raise DRFValidationError({"detail": "Le règlement n'a pas pu être enregistré."}) from exc
+
+        refreshed = self.get_queryset().get(pk=selected.pk)
+        return Response(s.MemberCotisationSerializer(refreshed).data, status=status.HTTP_201_CREATED)
+
 
 class NewsViewSet(PublishAwareMixin, BaseCollectionViewSet):
     module = "content"
@@ -448,6 +531,111 @@ class EventViewSet(BaseCollectionViewSet):
     activity_create = "Ajout d'un événement"
     activity_update = "Modification d'un événement"
     activity_delete = "Suppression d'un événement"
+
+    def perform_create(self, serializer):
+        serializer.save(createdAt=timezone.now().isoformat(), registered=0)
+        self._record(self.activity_create)
+
+    def destroy(self, request, *args, **kwargs):
+        event = self.get_object()
+        if EventRegistration.objects.filter(event=event).exists():
+            return Response(
+                {"detail": "Cet événement possède un historique d'inscriptions et ne peut pas être supprimé."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        return super().destroy(request, *args, **kwargs)
+
+
+class EventRegistrationViewSet(BaseCollectionViewSet):
+    module = "events"
+    serializer_class = s.EventRegistrationSerializer
+    activity_module = "Événements"
+    activity_update = "Mise à jour d'une inscription à un événement"
+    activity_delete = "Suppression d'une inscription à un événement"
+    throttle_scope = "event_registration"
+
+    def get_queryset(self):
+        return EventRegistration.objects.select_related("event", "member", "registeredBy").all()
+
+    def get_permissions(self):
+        if getattr(self, "action", None) == "create":
+            return [AllowAny()]
+        return super().get_permissions()
+
+    def get_throttles(self):
+        return [ScopedRateThrottle()] if getattr(self, "action", None) == "create" else []
+
+    def create(self, request, *args, **kwargs):
+        enforce_csrf(request)
+        serializer = s.PublicEventRegistrationSerializer(
+            data=request_data(request),
+            context=self.get_serializer_context(),
+        )
+        serializer.is_valid(raise_exception=True)
+        event_id = serializer.validated_data["event"].pk
+        try:
+            with transaction.atomic():
+                event = get_object_or_404(EventItem.objects.select_for_update(), pk=event_id)
+                if event.status not in ("upcoming", "ongoing") or not event.date or event.date < timezone.localdate().isoformat():
+                    raise DRFValidationError({"eventId": "Les inscriptions à cet événement sont fermées."})
+                email = serializer.validated_data["email"]
+                if EventRegistration.objects.filter(
+                    event=event,
+                    email__iexact=email,
+                    status__in=("registered", "attended"),
+                ).exists():
+                    raise DRFValidationError({"email": "Cette adresse est déjà inscrite à cet événement."})
+                if event.capacity > 0 and event.registered >= event.capacity:
+                    raise DRFValidationError({"eventId": "Cet événement a atteint sa capacité maximale."})
+                registration = serializer.save(event=event)
+                EventItem.objects.filter(pk=event.pk).update(registered=F("registered") + 1)
+                record_activity(
+                    request.user,
+                    "Nouvelle inscription à un événement",
+                    "Événements",
+                    details=f"{event.title} — nouvelle inscription reçue",
+                )
+        except IntegrityError as exc:
+            raise DRFValidationError({"email": "Cette adresse est déjà inscrite à cet événement."}) from exc
+        # Réponse minimale : ne révèle pas si l'e-mail fourni correspond à un
+        # compte membre ni l'identifiant interne de cette personne.
+        return Response(
+            {
+                "id": registration.id,
+                "eventId": registration.event_id,
+                "eventTitle": registration.event.title,
+                "status": registration.status,
+                "createdAt": registration.createdAt,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+    def perform_update(self, serializer):
+        with transaction.atomic():
+            registration = EventRegistration.objects.select_for_update().select_related("event").get(
+                pk=serializer.instance.pk
+            )
+            event = EventItem.objects.select_for_update().get(pk=registration.event_id)
+            was_active = registration.status in ("registered", "attended")
+            new_status = serializer.validated_data.get("status", registration.status)
+            will_be_active = new_status in ("registered", "attended")
+            if will_be_active and not was_active:
+                if event.capacity > 0 and event.registered >= event.capacity:
+                    raise DRFValidationError({"status": "La capacité maximale de cet événement est atteinte."})
+                EventItem.objects.filter(pk=event.pk).update(registered=F("registered") + 1)
+            elif was_active and not will_be_active:
+                EventItem.objects.filter(pk=event.pk).update(registered=F("registered") - 1)
+            serializer.instance = registration
+            serializer.save()
+            self._record(self.activity_update)
+
+    def perform_destroy(self, instance):
+        with transaction.atomic():
+            registration = EventRegistration.objects.select_for_update().get(pk=instance.pk)
+            if registration.status in ("registered", "attended"):
+                EventItem.objects.filter(pk=registration.event_id).update(registered=F("registered") - 1)
+            super().perform_destroy(registration)
+            self._record(self.activity_delete)
 
 
 class ApplicationViewSet(BaseCollectionViewSet):
@@ -769,5 +957,5 @@ class UserViewSet(BaseCollectionViewSet):
 @permission_classes([AllowAny])
 def csrf_view(request):
     """Pose (ou renouvelle) le cookie CSRF nécessaire aux requêtes mutantes."""
-    get_token(request)
-    return Response({"status": "ok"})
+    csrf_token = get_token(request)
+    return Response({"status": "ok", "csrfToken": csrf_token})

@@ -1,7 +1,9 @@
 import type { LucideIcon } from "lucide-react";
 import {
   CalendarDays,
+  ClipboardList,
   Clock3,
+  Coins,
   FileText,
   Files,
   GalleryHorizontalEnd,
@@ -46,6 +48,7 @@ export const navGroups: NavGroup[] = [
       { label: "Pages", to: "/admin/pages", icon: FileText, module: "content" },
       { label: "Actualités", to: "/admin/actualites", icon: Newspaper, module: "content" },
       { label: "Événements", to: "/admin/evenements", icon: CalendarDays, module: "events" },
+      { label: "Inscriptions aux événements", to: "/admin/inscriptions-evenements", icon: ClipboardList, module: "events" },
       { label: "Galerie média", to: "/admin/galerie", icon: Images, module: "content" },
       { label: "Documents", to: "/admin/documents", icon: Files, module: "content" },
       { label: "FAQ", to: "/admin/faq", icon: HelpCircle, module: "content" },
@@ -55,6 +58,7 @@ export const navGroups: NavGroup[] = [
     label: "Gestion de l'association",
     items: [
       { label: "Membres", to: "/admin/membres", icon: Users, module: "members" },
+      { label: "Cotisations", to: "/admin/cotisations", icon: Coins, module: "members" },
       { label: "Demandes d'adhésion", to: "/admin/adhesions", icon: UserPlus, badge: "applications", module: "applications" },
       { label: "Partenaires", to: "/admin/partenaires", icon: Handshake, module: "partners" },
       { label: "Commissions", to: "/admin/commissions", icon: Network, module: "content" },
@@ -83,10 +87,12 @@ export const routeTitles: Record<string, string> = {
   "/admin/pages": "Gestion des pages",
   "/admin/actualites": "Actualités",
   "/admin/evenements": "Événements",
+  "/admin/inscriptions-evenements": "Inscriptions aux événements",
   "/admin/galerie": "Galerie média",
   "/admin/documents": "Documents",
   "/admin/faq": "FAQ",
   "/admin/membres": "Membres",
+  "/admin/cotisations": "Cotisations",
   "/admin/adhesions": "Demandes d'adhésion",
   "/admin/partenaires": "Partenaires",
   "/admin/commissions": "Commissions",

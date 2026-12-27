@@ -66,13 +66,17 @@ En local, les comptes de démonstration sont affichés sur `/login` et le mot de
 | `GET/PATCH` | `/api/settings/` | Lecture publique / écriture avec session et permission serveur |
 | `POST` | `/api/applications/` | Public + CSRF — consentement requis, statut et horodatages fixés par le serveur |
 | `POST` | `/api/newsletter-subscriptions/` | Public + CSRF — validation et enregistrement serveur (e-mail ou WhatsApp) |
-| CRUD | `/api/members/`, `/api/news/`, `/api/events/`, `/api/partners/`, `/api/albums/`, `/api/media/`, `/api/pages/`, `/api/newsletters/`, `/api/social-posts/`, `/api/banners/`, `/api/roles/`, `/api/activities/`, `/api/faqs/`, `/api/documents/`, `/api/commissions/`, `/api/users/`, `/api/applications/` | Session + contrôle serveur de chaque permission/action ; journal d’activités en lecture seule côté client |
+| `POST` | `/api/event-registrations/` | Public + CSRF — inscription à un événement, consentement et capacité vérifiés côté serveur |
+| `POST` | `/api/cotisations/{id}/payments/` | Session + CSRF — enregistre un règlement partiel ou total, avec historique |
+| CRUD | `/api/members/`, `/api/cotisations/`, `/api/news/`, `/api/events/`, `/api/event-registrations/`, `/api/partners/`, `/api/albums/`, `/api/media/`, `/api/pages/`, `/api/newsletters/`, `/api/social-posts/`, `/api/banners/`, `/api/roles/`, `/api/activities/`, `/api/faqs/`, `/api/documents/`, `/api/commissions/`, `/api/users/`, `/api/applications/` | Session + contrôle serveur de chaque permission/action ; journal d’activités en lecture seule côté client |
 
 - Authentification par session Django stockée côté serveur ; le navigateur reçoit uniquement un cookie de session `HttpOnly`, `Secure` en production et `SameSite=Lax`. Aucun jeton d’authentification n’est exposé au JavaScript.
 - Les requêtes mutantes exigent le cookie CSRF et l’en-tête `X-CSRFToken`. Les rôles, permissions, validations et champs sensibles sont contrôlés côté serveur à chaque requête.
 - Le front-end ne persiste aucune session ni donnée métier dans `localStorage`/`sessionStorage` ; les réponses API portent des en-têtes `no-store`. Les permissions reçues ne servent qu’à adapter l’affichage : elles ne remplacent jamais le contrôle serveur.
 - Les fiches de démonstration (e-mails `@example.ci`) ne sont jamais exposées dans l’API publique.
-- Aucun e-mail ni message WhatsApp réel n’est envoyé : les inscriptions newsletter et les demandes d’adhésion sont enregistrées en base ; les envois de campagnes restent simulés dans l’administration.
+- Les cotisations sont suivies par membre et par année, avec montant dû, exonération éventuelle, règlements partiels et historique des paiements enregistrés manuellement (XOF ; aucun paiement en ligne).
+- Les personnes peuvent s’inscrire aux événements publics avec consentement ; l’API vérifie la capacité, bloque les doublons, rapproche un membre par e-mail sans révéler ce rapprochement dans la réponse publique et permet à l’administration de suivre les présences.
+- Aucun e-mail ni message WhatsApp réel n’est envoyé : les inscriptions newsletter, événements et demandes d’adhésion sont enregistrées en base ; les envois de campagnes restent simulés dans l’administration.
 
 ## Données de démonstration
 

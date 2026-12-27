@@ -109,6 +109,51 @@ export interface Member extends BaseEntity {
   publicProfile?: boolean;
 }
 
+export type CotisationStatus = "unpaid" | "partial" | "paid" | "waived";
+export type CotisationPaymentMethod = "cash" | "mobile" | "bank" | "check" | "other";
+
+export interface CotisationPayment extends BaseEntity {
+  amount: number;
+  paidAt: string;
+  method: CotisationPaymentMethod;
+  reference: string;
+  note: string;
+  createdAt: string;
+  recordedByName: string;
+}
+
+export interface MemberCotisation extends BaseEntity {
+  memberId: string;
+  memberName: string;
+  year: number;
+  amountDue: number;
+  amountPaid: number;
+  balance: number;
+  status: CotisationStatus;
+  waived: boolean;
+  note: string;
+  payments: CotisationPayment[];
+  createdAt: string;
+}
+
+export type EventRegistrationStatus = "registered" | "attended" | "cancelled";
+
+export interface EventRegistration extends BaseEntity {
+  eventId: string;
+  eventTitle: string;
+  memberId: string | null;
+  memberName: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  status: EventRegistrationStatus;
+  consentAt: string;
+  createdAt: string;
+  registeredByName: string;
+  notes: string;
+}
+
 export interface Application extends BaseEntity {
   firstName: string;
   lastName: string;

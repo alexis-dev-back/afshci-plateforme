@@ -23,6 +23,14 @@ def activity_id():
     return f"act-{uuid.uuid4().hex[:8]}"
 
 
+def cotisation_payment_id():
+    return f"pay-{uuid.uuid4().hex[:10]}"
+
+
+def event_registration_id():
+    return f"reg-{uuid.uuid4().hex[:10]}"
+
+
 DEFAULT_PREFERENCES = {
     "applicationEmails": True,
     "weeklyDigest": True,
@@ -158,6 +166,52 @@ class EventItem(models.Model):
         return self.title
 
 
+class EventRegistration(models.Model):
+    STATUS_CHOICES = (
+        ("registered", "Inscrit"),
+        ("attended", "Présent"),
+        ("cancelled", "Annulé"),
+    )
+
+    id = models.CharField(primary_key=True, max_length=64, default=event_registration_id)
+    event = models.ForeignKey(EventItem, on_delete=models.PROTECT, related_name="registrations")
+    member = models.ForeignKey(
+        "Member",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="event_registrations",
+    )
+    firstName = models.CharField(max_length=255)
+    lastName = models.CharField(max_length=255)
+    email = models.EmailField(max_length=254)
+    phone = models.CharField(max_length=64, blank=True, default="")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="registered")
+    consentAt = models.DateTimeField()
+    createdAt = models.DateTimeField(auto_now_add=True)
+    registeredBy = models.ForeignKey(
+        "User",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="event_registrations_created",
+    )
+    notes = models.TextField(blank=True, default="")
+
+    class Meta:
+        ordering = ["event__date", "lastName", "firstName", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["event", "email"],
+                condition=models.Q(status__in=("registered", "attended")),
+                name="unique_active_event_registration_email",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.firstName} {self.lastName} — {self.event.title}"
+
+
 class SitePage(models.Model):
     id = models.CharField(primary_key=True, max_length=64)
     slug = models.CharField(max_length=255)
@@ -250,6 +304,61 @@ class Member(models.Model):
 
     def __str__(self):
         return f"{self.firstName} {self.lastName}".strip()
+
+
+class MemberCotisation(models.Model):
+    id = models.CharField(primary_key=True, max_length=64)
+    member = models.ForeignKey(Member, on_delete=models.PROTECT, related_name="cotisations")
+    year = models.PositiveSmallIntegerField()
+    amountDue = models.DecimalField(max_digits=12, decimal_places=0)
+    waived = models.BooleanField(default=False)
+    note = models.TextField(blank=True, default="")
+    createdAt = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-year", "member__lastName", "member__firstName", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["member", "year"], name="unique_member_cotisation_year")
+        ]
+
+    def __str__(self):
+        return f"Cotisation {self.year} — {self.member}"
+
+
+class CotisationPayment(models.Model):
+    METHOD_CHOICES = (
+        ("cash", "Espèces"),
+        ("mobile", "Mobile money"),
+        ("bank", "Virement bancaire"),
+        ("check", "Chèque"),
+        ("other", "Autre"),
+    )
+
+    id = models.CharField(primary_key=True, max_length=64, default=cotisation_payment_id)
+    cotisation = models.ForeignKey(
+        MemberCotisation,
+        on_delete=models.PROTECT,
+        related_name="payments",
+    )
+    amount = models.DecimalField(max_digits=12, decimal_places=0)
+    paidAt = models.DateField()
+    method = models.CharField(max_length=16, choices=METHOD_CHOICES)
+    reference = models.CharField(max_length=120, blank=True, default="")
+    note = models.TextField(blank=True, default="")
+    createdAt = models.DateTimeField(auto_now_add=True)
+    recordedBy = models.ForeignKey(
+        "User",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="cotisation_payments_recorded",
+    )
+
+    class Meta:
+        ordering = ["-paidAt", "-createdAt", "id"]
+
+    def __str__(self):
+        return f"{self.amount} FCFA — {self.cotisation}"
 
 
 class Application(models.Model):

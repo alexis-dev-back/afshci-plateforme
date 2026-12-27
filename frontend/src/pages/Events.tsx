@@ -724,8 +724,7 @@ export function EventsPage() {
             <div className="rounded-lg border border-ink-100 bg-ink-50/60 p-3.5">
               <p className="text-[11px] font-medium text-ink-700">Inscriptions</p>
               <p className="mt-1 text-[10.5px] leading-5 text-ink-500">
-                Le suivi des inscriptions est simulé dans cette maquette. La capacité permet
-                d'afficher un indicateur de remplissage.
+                Les inscriptions du site sont enregistrées sur le serveur ; la capacité limite les places disponibles.
               </p>
               {editing ? (
                 <p className="mt-2 text-[10.5px] text-ink-500">

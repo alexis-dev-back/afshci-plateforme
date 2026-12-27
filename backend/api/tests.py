@@ -1,9 +1,11 @@
 import json
+from datetime import timedelta
 
 from django.test import Client, TestCase
+from django.utils import timezone
 from rest_framework import status
 
-from .models import Activity, Application, Member, Role, User
+from .models import Activity, Application, EventItem, EventRegistration, Member, Role, User
 from .permissions import empty_permissions
 
 
@@ -93,6 +95,7 @@ class ServerSecurityTests(TestCase):
         payload = response.json()
         self.assertNotIn("token", payload)
         self.assertNotIn("token", payload["user"])
+        self.assertTrue(payload["csrfToken"])
         self.assertTrue(payload["user"]["permissions"]["members"]["view"])
         self.assertTrue(response.cookies["afshci_session"]["httponly"])
         self.assertEqual(response.cookies["afshci_session"]["samesite"], "Lax")
@@ -193,3 +196,142 @@ class ServerSecurityTests(TestCase):
         self.assertEqual(user["roleId"], "test-admin")
         self.assertEqual(user["status"], "active")
         self.assertFalse(user["preferences"]["weeklyDigest"])
+
+    def test_member_cotisations_and_payment_history(self):
+        self.login_as(self.admin)
+        member = Member.objects.create(
+            id="cot-member-1",
+            firstName="Awa",
+            lastName="Test",
+            email="awa.cotisation@example.ci",
+            status="active",
+        )
+        response = self.post_with_csrf(
+            "/api/cotisations/",
+            {
+                "id": "cot-test-2026",
+                "memberId": member.id,
+                "year": timezone.localdate().year,
+                "amountDue": 100000,
+                "waived": False,
+                "note": "Cotisation annuelle",
+            },
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.content)
+        cotisation = response.json()
+        self.assertEqual(cotisation["status"], "unpaid")
+        self.assertEqual(cotisation["balance"], 100000)
+
+        payment_url = f"/api/cotisations/{cotisation['id']}/payments/"
+        response = self.post_with_csrf(
+            payment_url,
+            {"amount": 30000, "paidAt": timezone.localdate().isoformat(), "method": "mobile"},
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.content)
+        self.assertEqual(response.json()["status"], "partial")
+        self.assertEqual(response.json()["amountPaid"], 30000)
+        self.assertEqual(response.json()["balance"], 70000)
+        self.assertEqual(len(response.json()["payments"]), 1)
+
+        response = self.post_with_csrf(
+            payment_url,
+            {"amount": 70001, "paidAt": timezone.localdate().isoformat(), "method": "cash"},
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+        response = self.post_with_csrf(
+            payment_url,
+            {"amount": 70000, "paidAt": timezone.localdate().isoformat(), "method": "cash"},
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.content)
+        self.assertEqual(response.json()["status"], "paid")
+        self.assertEqual(response.json()["balance"], 0)
+
+        response = self.post_with_csrf(
+            "/api/cotisations/",
+            {"id": "cot-test-duplicate", "memberId": member.id, "year": timezone.localdate().year, "amountDue": 100000},
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+        anon = Client(enforce_csrf_checks=True)
+        self.assertEqual(anon.get("/api/cotisations/").status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_public_event_registration_records_attendance_and_capacity(self):
+        today = timezone.localdate()
+        member = Member.objects.create(
+            id="event-member-1",
+            firstName="Awa",
+            lastName="Test",
+            email="awa.event@example.ci",
+            status="active",
+        )
+        event = EventItem.objects.create(
+            id="event-register-1",
+            title="Atelier de test",
+            description="Atelier public de test des inscriptions.",
+            date=(today + timedelta(days=5)).isoformat(),
+            time="10:00",
+            location="Abidjan",
+            city="Abidjan",
+            status="upcoming",
+            capacity=1,
+            registered=0,
+        )
+        public = Client(enforce_csrf_checks=True)
+        token = self.csrf(public)
+        payload = {
+            "eventId": event.id,
+            "firstName": "Awa",
+            "lastName": "Test",
+            "email": "AWA.EVENT@example.ci",
+            "phone": "+225 07 00 00 00 00",
+            "consent": True,
+            "status": "attended",
+            "memberId": "intrus",
+        }
+        response = public.post(
+            "/api/event-registrations/",
+            data=json.dumps(payload),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+        response = self.post_with_csrf("/api/event-registrations/", payload, client=public)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.content)
+        registration = response.json()
+        self.assertEqual(registration["status"], "registered")
+        self.assertNotIn("memberId", registration)
+        self.assertEqual(EventRegistration.objects.get(pk=registration["id"]).member_id, member.id)
+        self.assertNotIn("consent", registration)
+        self.assertEqual(EventItem.objects.get(pk=event.id).registered, 1)
+
+        duplicate = dict(payload, email="awa.event@example.ci")
+        response = self.post_with_csrf("/api/event-registrations/", duplicate, client=public)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        full = dict(payload, email="other.event@example.ci", firstName="Autre")
+        response = self.post_with_csrf("/api/event-registrations/", full, client=public)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(public.get("/api/event-registrations/").status_code, status.HTTP_401_UNAUTHORIZED)
+
+        self.login_as(self.admin)
+        response = self.post_with_csrf(
+            f"/api/event-registrations/{registration['id']}/",
+            {"status": "attended"},
+            method="patch",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.content)
+        self.assertEqual(EventItem.objects.get(pk=event.id).registered, 1)
+        response = self.post_with_csrf(
+            f"/api/event-registrations/{registration['id']}/",
+            {"status": "cancelled"},
+            method="patch",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.content)
+        self.assertEqual(EventItem.objects.get(pk=event.id).registered, 0)
+
+        reopened = self.post_with_csrf(
+            "/api/event-registrations/",
+            dict(payload, email="other.event@example.ci", firstName="Autre"),
+            client=public,
+        )
+        self.assertEqual(reopened.status_code, status.HTTP_201_CREATED, reopened.content)

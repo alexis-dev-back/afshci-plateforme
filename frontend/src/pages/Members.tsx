@@ -621,7 +621,7 @@ export function MembersPage() {
         onClose={closeModal}
         size="xl"
         title={editing ? "Modifier le membre" : "Ajouter un membre"}
-        description="La fiche est conservée localement dans cette maquette. Aucun compte utilisateur n'est créé automatiquement."
+        description="La fiche est enregistrée sur le serveur. Aucun compte utilisateur n'est créé automatiquement."
         footer={
           <>
             <Button variant="outline" onClick={closeModal}>

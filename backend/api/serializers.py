@@ -11,6 +11,9 @@ from .models import (
     Album,
     Application,
     Banner,
+    CotisationPayment,
+    EventRegistration,
+    MemberCotisation,
     Commission,
     DocumentItem,
     EventItem,
@@ -210,6 +213,116 @@ class MemberSerializer(serializers.ModelSerializer):
         return value
 
 
+class CotisationPaymentSerializer(serializers.ModelSerializer):
+    recordedByName = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CotisationPayment
+        fields = [
+            "id",
+            "amount",
+            "paidAt",
+            "method",
+            "reference",
+            "note",
+            "createdAt",
+            "recordedByName",
+        ]
+        read_only_fields = ["id", "createdAt", "recordedByName"]
+
+    def get_recordedByName(self, obj):
+        user = obj.recordedBy
+        return f"{user.firstName} {user.lastName}".strip() if user else ""
+
+    def validate_amount(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Le montant du règlement doit être supérieur à zéro.")
+        return value
+
+    def validate_paidAt(self, value):
+        if value > timezone.localdate():
+            raise serializers.ValidationError("La date du règlement ne peut pas être dans le futur.")
+        return value
+
+
+class MemberCotisationSerializer(serializers.ModelSerializer):
+    memberId = serializers.PrimaryKeyRelatedField(source="member", queryset=Member.objects.all())
+    memberName = serializers.SerializerMethodField()
+    amountPaid = serializers.SerializerMethodField()
+    balance = serializers.SerializerMethodField()
+    status = serializers.SerializerMethodField()
+    payments = CotisationPaymentSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = MemberCotisation
+        fields = [
+            "id",
+            "memberId",
+            "memberName",
+            "year",
+            "amountDue",
+            "amountPaid",
+            "balance",
+            "status",
+            "waived",
+            "note",
+            "payments",
+            "createdAt",
+        ]
+        read_only_fields = ["memberName", "amountPaid", "balance", "status", "payments", "createdAt"]
+
+    def get_memberName(self, obj):
+        return f"{obj.member.firstName} {obj.member.lastName}".strip()
+
+    def _paid(self, obj):
+        cached = getattr(obj, "_paid_total", None)
+        if cached is not None:
+            return cached
+        return sum((payment.amount for payment in obj.payments.all()), start=0)
+
+    def get_amountPaid(self, obj):
+        return self._paid(obj)
+
+    def get_balance(self, obj):
+        if obj.waived:
+            return 0
+        return max(obj.amountDue - self._paid(obj), 0)
+
+    def get_status(self, obj):
+        if obj.waived:
+            return "waived"
+        paid = self._paid(obj)
+        if paid <= 0:
+            return "unpaid"
+        if paid < obj.amountDue:
+            return "partial"
+        return "paid"
+
+    def validate_year(self, value):
+        if not 2000 <= value <= 2200:
+            raise serializers.ValidationError("L'année de cotisation est invalide.")
+        return value
+
+    def validate_amountDue(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Le montant dû doit être supérieur à zéro.")
+        return value
+
+    def validate(self, attrs):
+        member = attrs.get("member", getattr(self.instance, "member", None))
+        year = attrs.get("year", getattr(self.instance, "year", None))
+        if member and year:
+            duplicate = MemberCotisation.objects.filter(member=member, year=year)
+            if self.instance is not None:
+                duplicate = duplicate.exclude(pk=self.instance.pk)
+            if duplicate.exists():
+                raise serializers.ValidationError({"year": "Une cotisation existe déjà pour ce membre et cette année."})
+        waived = attrs.get("waived", getattr(self.instance, "waived", False))
+        if waived and self.instance is not None and self.instance.payments.exists():
+            raise serializers.ValidationError({"waived": "Une cotisation déjà réglée ne peut pas être exonérée."})
+        return attrs
+
+
 class NewsArticleSerializer(serializers.ModelSerializer):
     class Meta:
         model = NewsArticle
@@ -220,6 +333,151 @@ class EventItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = EventItem
         fields = "__all__"
+        read_only_fields = ["registered", "createdAt"]
+
+    def validate_capacity(self, value):
+        if value < 0:
+            raise serializers.ValidationError("La capacité ne peut pas être négative.")
+        if self.instance is not None and value < self.instance.registered:
+            raise serializers.ValidationError("La capacité ne peut pas être inférieure au nombre d'inscrits.")
+        return value
+
+
+class EventRegistrationSerializer(serializers.ModelSerializer):
+    eventId = serializers.CharField(source="event_id", read_only=True)
+    eventTitle = serializers.CharField(source="event.title", read_only=True)
+    memberId = serializers.CharField(source="member_id", read_only=True, allow_null=True)
+    memberName = serializers.SerializerMethodField()
+    registeredByName = serializers.SerializerMethodField()
+
+    class Meta:
+        model = EventRegistration
+        fields = [
+            "id",
+            "eventId",
+            "eventTitle",
+            "memberId",
+            "memberName",
+            "firstName",
+            "lastName",
+            "email",
+            "phone",
+            "status",
+            "consentAt",
+            "createdAt",
+            "registeredByName",
+            "notes",
+        ]
+        read_only_fields = [
+            "id",
+            "eventId",
+            "eventTitle",
+            "memberId",
+            "memberName",
+            "consentAt",
+            "createdAt",
+            "registeredByName",
+        ]
+
+    def get_memberName(self, obj):
+        if not obj.member_id:
+            return ""
+        return f"{obj.member.firstName} {obj.member.lastName}".strip()
+
+    def get_registeredByName(self, obj):
+        user = obj.registeredBy
+        return f"{user.firstName} {user.lastName}".strip() if user else "Site public"
+
+    def validate_email(self, value):
+        return clean_email(value)
+
+    def validate_status(self, value):
+        if value not in ("registered", "attended", "cancelled"):
+            raise serializers.ValidationError("Statut d'inscription inconnu.")
+        return value
+
+    def validate_notes(self, value):
+        return str(value or "")[:2000]
+
+    def validate(self, attrs):
+        email = attrs.get("email", getattr(self.instance, "email", ""))
+        event_id = getattr(self.instance, "event_id", None)
+        status_value = attrs.get("status", getattr(self.instance, "status", "registered"))
+        if event_id and status_value in ("registered", "attended"):
+            duplicate = EventRegistration.objects.filter(
+                event_id=event_id,
+                email__iexact=email,
+                status__in=("registered", "attended"),
+            )
+            if self.instance is not None:
+                duplicate = duplicate.exclude(pk=self.instance.pk)
+            if duplicate.exists():
+                raise serializers.ValidationError({"email": "Cette adresse est déjà inscrite à cet événement."})
+        return attrs
+
+
+class PublicEventRegistrationSerializer(serializers.ModelSerializer):
+    eventId = serializers.PrimaryKeyRelatedField(source="event", queryset=EventItem.objects.all())
+    consent = serializers.BooleanField(write_only=True)
+
+    class Meta:
+        model = EventRegistration
+        fields = ["eventId", "firstName", "lastName", "email", "phone", "consent"]
+        extra_kwargs = {
+            "firstName": {"required": True},
+            "lastName": {"required": True},
+            "phone": {"required": False, "allow_blank": True},
+        }
+
+    def validate_firstName(self, value):
+        value = str(value or "").strip()
+        if len(value) < 2:
+            raise serializers.ValidationError("Le prénom doit contenir au moins deux caractères.")
+        return value
+
+    def validate_lastName(self, value):
+        value = str(value or "").strip()
+        if len(value) < 2:
+            raise serializers.ValidationError("Le nom doit contenir au moins deux caractères.")
+        return value
+
+    def validate_email(self, value):
+        return clean_email(value)
+
+    def validate_phone(self, value):
+        value = str(value or "").strip()
+        if value and (not PHONE_RE.match(value) or len(re.sub(r"\D", "", value)) < 8):
+            raise serializers.ValidationError("Veuillez saisir un numéro de téléphone valide.")
+        return value
+
+    def validate(self, attrs):
+        if attrs.get("consent") is not True:
+            raise serializers.ValidationError({"consent": "Le consentement au traitement de l'inscription est obligatoire."})
+        event = attrs["event"]
+        if event.status not in ("upcoming", "ongoing") or not event.date or event.date < timezone.localdate().isoformat():
+            raise serializers.ValidationError({"eventId": "Les inscriptions à cet événement sont fermées."})
+        email = attrs["email"]
+        if EventRegistration.objects.filter(
+            event=event,
+            email__iexact=email,
+            status__in=("registered", "attended"),
+        ).exists():
+            raise serializers.ValidationError({"email": "Cette adresse est déjà inscrite à cet événement."})
+        return attrs
+
+    def create(self, validated_data):
+        validated_data.pop("consent", None)
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        email = validated_data["email"]
+        member = Member.objects.filter(email__iexact=email, status="active").order_by("id").first()
+        return EventRegistration.objects.create(
+            **validated_data,
+            member=member,
+            status="registered",
+            consentAt=timezone.now(),
+            registeredBy=user if user and user.is_authenticated else None,
+        )
 
 
 class ApplicationSerializer(serializers.ModelSerializer):

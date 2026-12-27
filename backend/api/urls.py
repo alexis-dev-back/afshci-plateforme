@@ -6,8 +6,10 @@ from . import views
 
 router = SimpleRouter()
 router.register("members", views.MemberViewSet, basename="members")
+router.register("cotisations", views.CotisationViewSet, basename="cotisations")
 router.register("news", views.NewsViewSet, basename="news")
 router.register("events", views.EventViewSet, basename="events")
+router.register("event-registrations", views.EventRegistrationViewSet, basename="event-registrations")
 router.register("applications", views.ApplicationViewSet, basename="applications")
 router.register("partners", views.PartnerViewSet, basename="partners")
 router.register("albums", views.AlbumViewSet, basename="albums")

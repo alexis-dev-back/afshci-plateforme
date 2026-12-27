@@ -18,9 +18,11 @@ import type {
   Commission,
   DocumentItem,
   EventItem,
+  EventRegistration,
   FaqItem,
   MediaItem,
   Member,
+  MemberCotisation,
   NewsArticle,
   Newsletter,
   Partner,
@@ -54,6 +56,8 @@ export interface CollectionApi<T extends BaseEntity> {
 
 type CollectionKey =
   | "members"
+  | "cotisations"
+  | "eventRegistrations"
   | "news"
   | "events"
   | "applications"
@@ -73,6 +77,8 @@ type CollectionKey =
 
 const ENDPOINTS: Record<CollectionKey, string> = {
   members: "members",
+  cotisations: "cotisations",
+  eventRegistrations: "event-registrations",
   news: "news",
   events: "events",
   applications: "applications",
@@ -93,6 +99,8 @@ const ENDPOINTS: Record<CollectionKey, string> = {
 
 interface Snapshot {
   members: Member[];
+  cotisations: MemberCotisation[];
+  eventRegistrations: EventRegistration[];
   news: NewsArticle[];
   events: EventItem[];
   applications: Application[];
@@ -114,6 +122,8 @@ interface Snapshot {
 
 const EMPTY_SNAPSHOT: Snapshot = {
   members: [],
+  cotisations: [],
+  eventRegistrations: [],
   news: [],
   events: [],
   applications: [],
@@ -145,6 +155,8 @@ function normalizePayload(payload: BootstrapPayload): Snapshot {
 
 interface DataContextValue {
   members: CollectionApi<Member>;
+  cotisations: CollectionApi<MemberCotisation>;
+  eventRegistrations: CollectionApi<EventRegistration>;
   news: CollectionApi<NewsArticle>;
   events: CollectionApi<EventItem>;
   applications: CollectionApi<Application>;
@@ -162,6 +174,7 @@ interface DataContextValue {
   documents: CollectionApi<DocumentItem>;
   commissions: CollectionApi<Commission>;
   settings: SiteSettings;
+  refreshData: () => Promise<void>;
   updateSettings: (patch: Partial<SiteSettings>) => void;
   logActivity: (
     action: string,
@@ -301,6 +314,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
     });
     return {
       members: make<Member>("members", "mem"),
+      cotisations: make<MemberCotisation>("cotisations", "cot"),
+      eventRegistrations: make<EventRegistration>("eventRegistrations", "reg"),
       news: make<NewsArticle>("news", "news"),
       events: make<EventItem>("events", "evt"),
       applications: make<Application>("applications", "app"),
@@ -362,11 +377,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
     () => ({
       ...collections,
       settings: data.settings,
+      refreshData: refresh,
       updateSettings,
       logActivity,
       resetDemoData,
     }),
-    [collections, data.settings, updateSettings, logActivity, resetDemoData],
+    [collections, data.settings, refresh, updateSettings, logActivity, resetDemoData],
   );
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
